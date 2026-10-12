@@ -701,3 +701,6 @@ $RECYCLE.BIN/
 
 # Windows shortcuts
 *.lnk
+
+# Local project documentation and guidance
+PROJECT_GUIDE.md

@@ -1,0 +1,660 @@
+/* --- Alap beállítások és változók a vendégoldalhoz --- */
+:root {
+  --flavoria-gold: #c88a38;
+  --flavoria-gold-hover: #b0752a;
+  --flavoria-dark: #1f1f1f;
+  --flavoria-muted: #666666;
+  --flavoria-bg: #fdfcf9;
+  --flavoria-surface: #ffffff;
+  --flavoria-border: #ede8df;
+  --flavoria-font-serif: 'Playfair Display', Georgia, serif;
+  --flavoria-font-sans: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+.home-page {
+  background-color: var(--flavoria-bg);
+  color: var(--flavoria-dark);
+  font-family: var(--flavoria-font-sans);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+/* --- Felső Információs Sáv (Top Bar) --- */
+.flavoria-header {
+  width: 100%;
+  background: #ffffff;
+  border-bottom: 1px solid var(--flavoria-border);
+}
+
+.top-bar {
+  background-color: #f7f5f0;
+  border-bottom: 1px solid var(--flavoria-border);
+  font-size: 0.8rem;
+  color: var(--flavoria-muted);
+  padding: 6px 0;
+}
+
+.top-bar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-contact {
+  display: flex;
+  gap: 16px;
+}
+
+.top-info {
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.top-socials {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-socials a {
+  color: var(--flavoria-muted);
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.top-socials a:hover {
+  color: var(--flavoria-gold);
+}
+
+/* --- Fő Navigáció (Main Nav) --- */
+.main-nav {
+  padding: 16px 0;
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #333333;
+  transition: color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: var(--flavoria-gold);
+}
+
+/* Márka / Logó */
+.brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  user-select: none;
+}
+
+.crown-icon {
+  font-size: 1.1rem;
+  color: var(--flavoria-gold);
+}
+
+.brand-name {
+  margin: 2px 0 0;
+  font-family: var(--flavoria-font-serif);
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #111111;
+}
+
+.brand-tagline {
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  color: #888888;
+  font-weight: 500;
+}
+
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 12px;
+}
+
+.icon-btn {
+  background: transparent;
+  border: none;
+  font-size: 1.1rem;
+  cursor: pointer;
+  padding: 4px;
+  color: #333333;
+  transition: transform 0.2s;
+}
+
+.icon-btn:hover {
+  transform: scale(1.1);
+}
+
+/* --- Hero Szekció --- */
+.flavoria-hero {
+  padding: 60px 0 80px;
+  background: radial-gradient(circle at 80% 30%, #f9f5ed 0%, #fdfcf9 60%);
+}
+
+.hero-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: grid;
+  grid-template-columns: 1.1fr 0.9fr;
+  align-items: center;
+  gap: 40px;
+}
+
+.hero-subtitle {
+  display: inline-block;
+  color: var(--flavoria-gold);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 2px;
+  margin-bottom: 16px;
+}
+
+.hero-title {
+  font-family: var(--flavoria-font-serif);
+  font-size: 3.4rem;
+  line-height: 1.18;
+  color: #141414;
+  margin: 0 0 20px;
+  font-weight: 700;
+}
+
+.highlight-text {
+  color: var(--flavoria-gold);
+  font-style: italic;
+}
+
+.hero-description {
+  color: #666666;
+  font-size: 1.05rem;
+  line-height: 1.6;
+  margin: 0 0 32px;
+}
+
+.hero-actions {
+  display: flex;
+  gap: 16px;
+  margin-bottom: 40px;
+}
+
+.btn {
+  padding: 14px 28px;
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 1.5px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  font-family: var(--flavoria-font-sans);
+}
+
+.btn-primary {
+  background-color: var(--flavoria-gold);
+  color: #ffffff;
+  border: 1px solid var(--flavoria-gold);
+}
+
+.btn-primary:hover {
+  background-color: var(--flavoria-gold-hover);
+  border-color: var(--flavoria-gold-hover);
+  box-shadow: 0 6px 16px rgba(200, 138, 56, 0.3);
+}
+
+.btn-outline {
+  background-color: transparent;
+  color: #222222;
+  border: 1.5px solid #222222;
+}
+
+.btn-outline:hover {
+  background-color: #222222;
+  color: #ffffff;
+}
+
+.hero-indicators {
+  display: flex;
+  gap: 8px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background-color: #d8d3c8;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dot.active {
+  width: 24px;
+  border-radius: 4px;
+  background-color: var(--flavoria-gold);
+}
+
+/* Hero jobb oldali kép */
+.dish-showcase {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+}
+
+.dish-image {
+  width: 100%;
+  max-width: 460px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  border-radius: 50%;
+  box-shadow: 0 20px 45px rgba(0, 0, 0, 0.12);
+  border: 8px solid #ffffff;
+  transition: transform 0.4s ease;
+}
+
+.dish-image:hover {
+  transform: scale(1.02);
+}
+
+/* --- Kategóriák Szekció (Categories Section) --- */
+.categories-section {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 40px 24px 80px;
+  text-align: center;
+}
+
+.section-header {
+  margin-bottom: 40px;
+}
+
+.section-title {
+  font-family: var(--flavoria-font-serif);
+  font-size: 1.8rem;
+  letter-spacing: 3px;
+  color: #141414;
+  margin: 0 0 8px;
+}
+
+.section-divider {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 12px;
+}
+
+.section-divider .line {
+  width: 40px;
+  height: 1px;
+  background-color: #d1c7b7;
+}
+
+.section-divider .symbol {
+  color: var(--flavoria-gold);
+  font-size: 0.85rem;
+}
+
+.categories-grid {
+  display: flex;
+  justify-content: center;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 28px;
+}
+
+.category-item {
+  background: transparent;
+  border: none;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transition: transform 0.25s ease;
+  padding: 8px 12px;
+  min-width: 130px;
+}
+
+.category-item:hover {
+  transform: translateY(-4px);
+}
+
+.category-image-wrapper {
+  width: 120px;
+  height: 120px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 3px solid transparent;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  background-color: #ffffff;
+  transition: all 0.25s ease;
+}
+
+.category-item.selected .category-image-wrapper {
+  border-color: var(--flavoria-gold);
+  box-shadow: 0 10px 25px rgba(200, 138, 56, 0.3);
+  transform: scale(1.05);
+}
+
+.category-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.3s ease;
+}
+
+.category-item:hover .category-image {
+  transform: scale(1.08);
+}
+
+.category-name {
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #333333;
+  letter-spacing: 0.5px;
+  transition: color 0.2s;
+}
+
+.category-item.selected .category-name {
+  color: var(--flavoria-gold);
+  font-weight: 700;
+}
+
+.category-count {
+  font-size: 0.75rem;
+  color: var(--flavoria-muted);
+  letter-spacing: 0.5px;
+}
+
+.categories-loading,
+.dishes-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 0;
+  color: var(--flavoria-muted);
+  gap: 12px;
+}
+
+.loading-spinner {
+  width: 32px;
+  height: 32px;
+  border: 3px solid #ede8df;
+  border-top-color: var(--flavoria-gold);
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* --- Ételek Szekció (Dishes Section) --- */
+.dishes-section {
+  padding: 0 24px 80px;
+  min-height: 540px; /* Meggátolja a képernyő ugrálását kategóriaváltáskor */
+}
+
+.dishes-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  min-height: 480px;
+}
+
+.dishes-empty {
+  text-align: center;
+  padding: 80px 0;
+  color: var(--flavoria-muted);
+  font-style: italic;
+  font-size: 1.05rem;
+}
+
+.dishes-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  gap: 30px;
+  animation: dishesGridEnter 0.35s cubic-bezier(0.16, 1, 0.3, 1) both;
+}
+
+@keyframes dishesGridEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(12px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dish-card {
+  background: #ffffff;
+  border-radius: 16px;
+  border: 1px solid var(--flavoria-border);
+  overflow: hidden;
+  box-shadow: 0 4px 18px rgba(0, 0, 0, 0.04);
+  display: flex;
+  flex-direction: column;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  animation: dishCardEnter 0.4s cubic-bezier(0.16, 1, 0.3, 1) both;
+  animation-delay: calc(var(--card-index, 0) * 0.06s);
+}
+
+@keyframes dishCardEnter {
+  0% {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.dish-card:hover {
+  transform: translateY(-6px);
+  box-shadow: 0 12px 30px rgba(0, 0, 0, 0.08);
+}
+
+.dish-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 200px;
+  overflow: hidden;
+  background-color: #f7f5f0;
+}
+
+.dish-image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform 0.35s ease;
+}
+
+.dish-card:hover .dish-image {
+  transform: scale(1.06);
+}
+
+.dish-price-badge {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(20, 20, 20, 0.85);
+  backdrop-filter: blur(6px);
+  color: #ffffff;
+  font-weight: 700;
+  font-size: 0.9rem;
+  padding: 6px 12px;
+  border-radius: 20px;
+  border: 1px solid rgba(200, 138, 56, 0.4);
+  letter-spacing: 0.5px;
+}
+
+.dish-content {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  flex-grow: 1;
+}
+
+.dish-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+  margin-bottom: 8px;
+}
+
+.dish-name {
+  font-family: var(--flavoria-font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  color: #141414;
+  margin: 0;
+  line-height: 1.3;
+}
+
+.dish-price-inline {
+  font-weight: 700;
+  color: var(--flavoria-gold);
+  font-size: 1.1rem;
+}
+
+.dish-description {
+  font-size: 0.88rem;
+  color: var(--flavoria-muted);
+  line-height: 1.5;
+  margin: 0 0 16px;
+  flex-grow: 1;
+}
+
+.dish-allergens {
+  margin-bottom: 16px;
+  font-size: 0.78rem;
+}
+
+.allergens-label {
+  color: #888888;
+  margin-right: 6px;
+  font-weight: 500;
+}
+
+.allergens-list {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 4px;
+}
+
+.allergen-tag {
+  background-color: #f7f4ee;
+  color: #7a6344;
+  padding: 3px 8px;
+  border-radius: 6px;
+  font-size: 0.74rem;
+  font-weight: 600;
+  border: 1px solid #e7ded0;
+}
+
+.dish-actions {
+  margin-top: auto;
+}
+
+.btn-add-to-cart {
+  width: 100%;
+  background: #ffffff;
+  color: var(--flavoria-dark);
+  border: 1px solid var(--flavoria-gold);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.btn-add-to-cart:hover {
+  background: var(--flavoria-gold);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(200, 138, 56, 0.3);
+}
+
+/* Reszponzív nézetek */
+@media (max-width: 992px) {
+  .hero-container {
+    grid-template-columns: 1fr;
+    text-align: center;
+  }
+
+  .hero-title {
+    font-size: 2.6rem;
+  }
+
+  .hero-actions {
+    justify-content: center;
+  }
+
+  .hero-indicators {
+    justify-content: center;
+  }
+}
+
+@media (max-width: 600px) {
+  .nav-links {
+    display: none;
+  }
+
+  .categories-grid {
+    gap: 16px;
+  }
+
+  .category-item {
+    min-width: 100px;
+    padding: 4px 6px;
+  }
+
+  .category-image-wrapper {
+    width: 90px;
+    height: 90px;
+  }
+
+  .dish-image-wrapper {
+    height: 170px;
+  }
+}

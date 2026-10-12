@@ -1,49 +1,59 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
+import { menuService } from '../../services/menuService';
+import type { CategorySummary } from '../../types/menu';
 
-export interface CategoryItem {
-  id: string;
-  name: string;
-  image: string;
+interface CategorySelectorProps {
+  selectedCategoryId?: number | null;
+  onSelectCategory?: (categoryId: number) => void;
 }
 
-const CATEGORIES: CategoryItem[] = [
-  {
-    id: 'starters',
-    name: 'Előételek',
-    image: 'https://images.unsplash.com/photo-1541544741938-0af808871cc0?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 'main-course',
-    name: 'Főételek',
-    image: 'https://images.unsplash.com/photo-1551183053-bf91a1d81141?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 'desserts',
-    name: 'Desszertek',
-    image: 'https://images.unsplash.com/photo-1551024709-8f23befc6f87?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 'beverages',
-    name: 'Italok',
-    image: 'https://images.unsplash.com/photo-1513558161293-cdaf765ed2fd?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 'pizza',
-    name: 'Pizzák',
-    image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?auto=format&fit=crop&w=400&q=80',
-  },
-  {
-    id: 'chef-specials',
-    name: 'Séf Ajánlata',
-    image: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80',
-  },
-];
+export const CategorySelector: React.FC<CategorySelectorProps> = ({
+  selectedCategoryId,
+  onSelectCategory,
+}) => {
+  const [categories, setCategories] = useState<CategorySummary[]>([]);
+  const [loading, setLoading] = useState<boolean>(true);
+  const [internalSelectedId, setInternalSelectedId] = useState<number | null>(null);
 
-export const CategorySelector: React.FC = () => {
-  const [selectedId, setSelectedId] = useState<string>('starters');
+  useEffect(() => {
+    let isMounted = true;
+
+    menuService
+      .getCategories()
+      .then((data) => {
+        if (!isMounted) return;
+        setCategories(data);
+        if (data.length > 0) {
+          const initialId = data[0].categoryId;
+          setInternalSelectedId(initialId);
+          if (onSelectCategory && selectedCategoryId === undefined) {
+            onSelectCategory(initialId);
+          }
+        }
+      })
+      .catch((err) => {
+        console.error('Hiba a kategóriák betöltésekor:', err);
+      })
+      .finally(() => {
+        if (isMounted) setLoading(false);
+      });
+
+    return () => {
+      isMounted = false;
+    };
+  }, [onSelectCategory, selectedCategoryId]);
+
+  const activeId = selectedCategoryId !== undefined ? selectedCategoryId : internalSelectedId;
+
+  const handleSelect = (categoryId: number) => {
+    setInternalSelectedId(categoryId);
+    if (onSelectCategory) {
+      onSelectCategory(categoryId);
+    }
+  };
 
   return (
-    <section className="categories-section">
+    <section className="categories-section" id="etlap-kategoriak">
       <div className="section-header">
         <h3 className="section-title">ÉTLAPUNK KATEGÓRIÁI</h3>
         <div className="section-divider">
@@ -53,28 +63,40 @@ export const CategorySelector: React.FC = () => {
         </div>
       </div>
 
-      <div className="categories-grid">
-        {CATEGORIES.map((category) => {
-          const isSelected = category.id === selectedId;
-          return (
-            <button
-              key={category.id}
-              type="button"
-              className={`category-item ${isSelected ? 'selected' : ''}`}
-              onClick={() => setSelectedId(category.id)}
-            >
-              <div className="category-image-wrapper">
-                <img
-                  src={category.image}
-                  alt={category.name}
-                  className="category-image"
-                />
-              </div>
-              <span className="category-name">{category.name}</span>
-            </button>
-          );
-        })}
-      </div>
+      {loading ? (
+        <div className="categories-loading">
+          <span className="loading-spinner"></span>
+          <p>Kategóriák betöltése...</p>
+        </div>
+      ) : (
+        <div className="categories-grid">
+          {categories.map((category) => {
+            const isSelected = category.categoryId === activeId;
+            return (
+              <button
+                key={category.categoryId}
+                type="button"
+                className={`category-item ${isSelected ? 'selected' : ''}`}
+                onClick={() => handleSelect(category.categoryId)}
+                title={`${category.categoryName} (${category.itemCount} étel)`}
+              >
+                <div className="category-image-wrapper">
+                  <img
+                    src={category.image}
+                    alt={category.categoryName}
+                    className="category-image"
+                    loading="lazy"
+                  />
+                </div>
+                <span className="category-name">{category.categoryName}</span>
+                {category.itemCount > 0 && (
+                  <span className="category-count">{category.itemCount} fogás</span>
+                )}
+              </button>
+            );
+          })}
+        </div>
+      )}
     </section>
   );
 };
