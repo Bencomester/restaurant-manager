@@ -55,7 +55,7 @@ export const MOCK_MENU_DATA: MenuCategoryDto[] = [
         name: 'Bécsi Szelet',
         price: 3200,
         description: 'Aranybarnára sült borjúhúsból, petrezselymes vajas parázsburgonyával, citrommal',
-        img: 'https://images.unsplash.com/photo-1599921841143-819025383852?auto=format&fit=crop&w=600&q=80',
+        img: 'https://upload.wikimedia.org/wikipedia/commons/a/ae/Wiener-Schnitzel02.jpg',
         active: true,
         allergens: [
           { id: 1, name: 'Glutén' },
@@ -115,7 +115,7 @@ export const MOCK_MENU_DATA: MenuCategoryDto[] = [
         name: 'Kézműves Sör',
         price: 1200,
         description: 'Helyi kisüzemi főzde prémium hidegkomlós IPA söre (0.33L)',
-        img: 'https://images.unsplash.com/photo-1608270199047-9755fa6380ea?auto=format&fit=crop&w=600&q=80',
+        img: 'https://images.unsplash.com/photo-1608270586620-248524c67de9?auto=format&fit=crop&w=600&q=80',
         active: true,
         allergens: [],
       },
