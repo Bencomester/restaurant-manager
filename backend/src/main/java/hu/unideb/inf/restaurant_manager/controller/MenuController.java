@@ -1,6 +1,11 @@
 package hu.unideb.inf.restaurant_manager.controller;
 
+import hu.unideb.inf.restaurant_manager.data.entity.CategoryEntity;
+import hu.unideb.inf.restaurant_manager.data.entity.MenuEntity;
 import hu.unideb.inf.restaurant_manager.service.MenuService;
+import hu.unideb.inf.restaurant_manager.service.dto.AllergenDto;
+import hu.unideb.inf.restaurant_manager.service.dto.MenuResponseDto;
+import hu.unideb.inf.restaurant_manager.service.dto.MenuUpdateDto;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -22,8 +27,13 @@ public class MenuController {
         return executeWithErrorHandling(menuService::getCategorizedMenu);
     }
 
+    @GetMapping("/{id}")
+    public ResponseEntity<Object> getMenuItemById(@PathVariable Long id) {
+        return ResponseEntity.ok(menuService.getMenuItemById(id));
+    }
+
     @PutMapping("/{id}")
-    public ResponseEntity<Map<String, Object>> updateMenu(@PathVariable Long id, @RequestBody Object updateDto) {
+    public ResponseEntity<Map<String, Object>> updateMenu(@PathVariable Long id, @RequestBody MenuUpdateDto updateDto) {
         return executeWithErrorHandling(
                 () -> {
                     menuService.updateMenuItem(id, updateDto);
@@ -38,6 +48,16 @@ public class MenuController {
                 () -> {
                     menuService.deleteMenuItem(id);
                     return "Menu item deleted successfully";
+                }
+        );
+    }
+
+    @PostMapping
+    public ResponseEntity<Map<String, Object>> addMenu(@RequestBody MenuEntity menuEntity) {
+        return executeWithErrorHandling(
+                () -> {
+                    menuService.addMenuItem(menuEntity);
+                    return "Menu added successfully";
                 }
         );
     }

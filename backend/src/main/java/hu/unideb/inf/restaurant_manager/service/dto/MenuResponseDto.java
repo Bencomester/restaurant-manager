@@ -2,6 +2,7 @@ package hu.unideb.inf.restaurant_manager.service.dto;
 
 import lombok.Data;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Data

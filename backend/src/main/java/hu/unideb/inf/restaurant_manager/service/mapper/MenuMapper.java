@@ -1,6 +1,7 @@
 package hu.unideb.inf.restaurant_manager.service.mapper;
 
 import hu.unideb.inf.restaurant_manager.data.entity.MenuEntity;
+import hu.unideb.inf.restaurant_manager.service.dto.MenuResponseDto;
 import hu.unideb.inf.restaurant_manager.service.dto.MenuResponseDto.MenuItemDto;
 import org.mapstruct.Mapper;
 
@@ -15,4 +16,6 @@ public interface MenuMapper {
     MenuEntity toEntity(MenuItemDto menuDto);
 
     List<MenuEntity> toEntity(List<MenuItemDto> menuDto);
+
+    MenuEntity toEntity(MenuResponseDto menuResponseDto);
 }
