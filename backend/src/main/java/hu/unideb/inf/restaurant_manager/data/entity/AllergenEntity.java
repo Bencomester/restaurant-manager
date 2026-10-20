@@ -1,15 +1,14 @@
 package hu.unideb.inf.restaurant_manager.data.entity;
 
 import jakarta.persistence.*;
-import lombok.AllArgsConstructor;
-import lombok.Data;
-import lombok.NoArgsConstructor;
+import lombok.*;
 
 import java.util.Set;
 
 @Entity
 @Table(name = "allergen")
-@Data
+@Getter
+@Setter
 @NoArgsConstructor
 @AllArgsConstructor
 public class AllergenEntity {
@@ -19,6 +18,6 @@ public class AllergenEntity {
 
     private String name;
 
-    @ManyToMany
+    @ManyToMany(mappedBy = "allergens")
     private Set<MenuEntity> menuItems;
 }
