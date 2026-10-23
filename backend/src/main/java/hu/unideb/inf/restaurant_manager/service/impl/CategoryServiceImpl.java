@@ -1,5 +1,6 @@
 package hu.unideb.inf.restaurant_manager.service.impl;
 
+import hu.unideb.inf.restaurant_manager.data.entity.CategoryEntity;
 import hu.unideb.inf.restaurant_manager.data.repository.CategoryRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.MenuRepository;
 import hu.unideb.inf.restaurant_manager.service.CategoryService;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -25,47 +27,59 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional(readOnly = true)
     public List<CategoryDto> findAll() {
-        // TODO: Fetch all categories using categoryRepository.findAll() and map them using categoryMapper.toDto(...)
-        return List.of();
+        return categoryRepository.findAll().stream().map(categoryMapper::toDto).collect(Collectors.toList());
     }
 
     @Override
     @Transactional(readOnly = true)
     public CategoryDto findById(Long id) {
-        // TODO: Find category by id using categoryRepository.findById(id), map it with categoryMapper::toDto,
-        //       or throw new IllegalArgumentException("No Category found with id: " + id)
-        return null;
+        CategoryEntity entity = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("No category found with id " + id));
+        return categoryMapper.toDto(entity);
     }
 
     @Override
     @Transactional(readOnly = true)
     public MenuResponseDto findCategoryWithItems(Long id) {
-        // TODO: 1. Fetch CategoryEntity by id (or throw IllegalArgumentException)
-        //       2. Fetch all menu items in this category using menuRepository.findAllByCategory_id(id) and map them with menuMapper.toDto(...)
-        //       3. Return a new MenuResponseDto(category.getId(), category.getName(), itemDtos)
-        return null;
+        CategoryEntity category = categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Category not found with id: " + id));
+        var itemDtos = menuRepository.findAllByCategory_id(id)
+                .stream()
+                .map(menuMapper::toDto)
+                .toList();
+        return new MenuResponseDto(category.getId(), category.getName(), itemDtos);
     }
 
     @Override
     @Transactional
     public CategoryDto save(CategoryDto categoryDto) {
-        // TODO: Convert categoryDto to CategoryEntity using categoryMapper.toEntity(categoryDto),
-        //       set id to null, save it with categoryRepository.save(...), and return categoryMapper.toDto(...)
-        return null;
+
+        CategoryEntity entity = categoryMapper.toEntity(categoryDto);
+        entity.setId(null);
+        entity.setName(categoryDto.getName());
+        categoryRepository.save(entity);
+        return categoryMapper.toDto(entity);
     }
 
     @Override
     @Transactional
     public CategoryDto update(Long id, CategoryDto categoryDto) {
-        // TODO: Fetch existing CategoryEntity by id (or throw IllegalArgumentException),
-        //       update its name, save it with categoryRepository.save(...), and return categoryMapper.toDto(...)
-        return null;
+        CategoryEntity categoryEntity = categoryRepository.findById(id).orElseThrow(
+                () -> new IllegalArgumentException("No category found with id " + id));
+        categoryEntity.setName(categoryDto.getName());
+        categoryEntity.setId(categoryDto.getId());
+        categoryRepository.save(categoryEntity);
+        return categoryMapper.toDto(categoryEntity);
     }
 
     @Override
     @Transactional
     public void deleteById(Long id) {
-        // TODO: Check if category exists with categoryRepository.existsById(id) (throw IllegalArgumentException if not),
-        //       then delete it using categoryRepository.deleteById(id)
+        if (!categoryRepository.existsById(id)) {
+            throw new IllegalArgumentException("Category with id=" + id + " does not exist");
+        }
+        else  {
+            categoryRepository.deleteById(id);
+        }
     }
 }

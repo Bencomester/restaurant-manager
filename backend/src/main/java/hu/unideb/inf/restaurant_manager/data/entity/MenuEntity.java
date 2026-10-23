@@ -38,4 +38,6 @@ public class MenuEntity {
             inverseJoinColumns = @JoinColumn(name = "allergen_id")
     )
     private Set<AllergenEntity> allergens = new HashSet<>();
+
+
 }

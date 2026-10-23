@@ -33,7 +33,7 @@ public class MenuController {
     }
 
     @PutMapping("/{id}")
-    public MenuItemDto updateMenu(@PathVariable Long id, @Valid @RequestBody MenuSaveDto saveDto) {
+    public MenuItemDto updateMenu(@PathVariable Long id,@Valid @RequestBody MenuSaveDto saveDto) {
         return menuService.update(id, saveDto);
     }
 

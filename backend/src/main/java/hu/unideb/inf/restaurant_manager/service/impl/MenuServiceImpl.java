@@ -56,7 +56,6 @@ public class MenuServiceImpl implements MenuService {
         existingMenu.setDescription(dto.getDescription());
         existingMenu.setImgUrl(dto.getImg());
         existingMenu.setActive(dto.isActive());
-
         MenuEntity updatedValues = menuMapper.toEntity(dto);
         existingMenu.setCategory(updatedValues.getCategory());
         existingMenu.setAllergens(updatedValues.getAllergens());
@@ -77,6 +76,7 @@ public class MenuServiceImpl implements MenuService {
     @Transactional
     public MenuItemDto save(MenuSaveDto saveDto) {
         MenuEntity menuEntity = menuMapper.toEntity(saveDto);
+        menuEntity.setId(null);
         return menuMapper.toDto(menuRepository.save(menuEntity));
     }
 
