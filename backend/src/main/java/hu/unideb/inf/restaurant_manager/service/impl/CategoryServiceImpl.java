@@ -53,12 +53,9 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public CategoryDto save(CategoryDto categoryDto) {
-
         CategoryEntity entity = categoryMapper.toEntity(categoryDto);
         entity.setId(null);
-        entity.setName(categoryDto.getName());
-        categoryRepository.save(entity);
-        return categoryMapper.toDto(entity);
+        return categoryMapper.toDto(categoryRepository.save(entity));
     }
 
     @Override
@@ -67,7 +64,6 @@ public class CategoryServiceImpl implements CategoryService {
         CategoryEntity categoryEntity = categoryRepository.findById(id).orElseThrow(
                 () -> new IllegalArgumentException("No category found with id " + id));
         categoryEntity.setName(categoryDto.getName());
-        categoryEntity.setId(categoryDto.getId());
         categoryRepository.save(categoryEntity);
         return categoryMapper.toDto(categoryEntity);
     }
