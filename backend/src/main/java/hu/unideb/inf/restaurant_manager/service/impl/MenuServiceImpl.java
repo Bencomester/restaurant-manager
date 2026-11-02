@@ -11,6 +11,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
 
@@ -32,9 +33,9 @@ public class MenuServiceImpl implements MenuService {
                     dto.setCategoryId(entry.getKey().getId());
                     dto.setCategoryName(entry.getKey().getName());
                     dto.setItems(menuMapper.toDto(entry.getValue()));
-
                     return dto;
                 })
+                .sorted(Comparator.comparingLong(MenuResponseDto::getCategoryId))
                 .toList();
     }
 
