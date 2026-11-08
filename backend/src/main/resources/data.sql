@@ -2,16 +2,16 @@
 INSERT INTO category (name) VALUES ('Előételek'), ('Főételek'), ('Desszertek'), ('Italok');
 
 -- Ételek beszúrása
-INSERT INTO menu (name, price, description, active, category_id)
+INSERT INTO menu (name, price, description, active, category_id, img_url)
 VALUES
-    ('Bruschetta', 1800, 'Pirítós friss paradicsommal és bazsalikommal', true, 1),
-    ('Sajttál', 2500, 'Válogatott hazai sajtok diófélékkel', true, 1),
-    ('Kézműves Hamburger', 3500, 'Marhahúspogácsa, cheddar sajt, házi szósz', true, 2),
-    ('Bécsi Szelet', 3200, 'Borjúhúsból, petrezselymes burgonyával', true, 2),
-    ('Somlói Galuska', 1500, 'Hagyományos recept alapján', true, 3),
-    ('Tiramisu', 1600, 'Eredeti olasz recept', true, 3),
-    ('Limonádé', 900, 'Friss citromból és mentából (0.5L)', true, 4),
-    ('Kézműves Sör', 1200, 'Helyi főzde IPA söre', true, 4);
+    ('Bruschetta', 1800, 'Pirítós friss paradicsommal és bazsalikommal', true, 1, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80'),
+    ('Sajttál', 2500, 'Válogatott hazai sajtok diófélékkel', true, 1, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80'),
+    ('Kézműves Hamburger', 3500, 'Marhahúspogácsa, cheddar sajt, házi szósz', true, 2, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80'),
+    ('Bécsi Szelet', 3200, 'Borjúhúsból, petrezselymes burgonyával', true, 2, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80'),
+    ('Somlói Galuska', 1500, 'Hagyományos recept alapján', true, 3, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80'),
+    ('Tiramisu', 1600, 'Eredeti olasz recept', true, 3, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80'),
+    ('Limonádé', 900, 'Friss citromból és mentából (0.5L)', true, 4, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80'),
+    ('Kézműves Sör', 1200, 'Helyi főzde IPA söre', true, 4, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80');
 
 -- Allergének beszúrása
 INSERT INTO allergen (name)
