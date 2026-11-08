@@ -1,37 +1,33 @@
 import React, { useState } from 'react';
-import { Navbar } from '../../components/customer/Navbar';
 import { Hero } from '../../components/customer/Hero';
 import { CategorySelector } from '../../components/customer/CategorySelector';
 import { DishesSection } from '../../components/customer/DishesSection';
 import type { MenuItemDto } from '../../types/menu';
 import './HomePage.css';
 
-export const HomePage: React.FC = () => {
-  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(1);
+interface HomePageProps {
+  onAddToCart: (item: MenuItemDto) => void;
+}
 
-  const handleAddToCart = (item: MenuItemDto) => {
-    console.log('[Cart] Étel hozzáadva a kosárhoz:', item.name, item.price);
-  };
+export const HomePage: React.FC<HomePageProps> = ({ onAddToCart }) => {
+  const [selectedCategoryId, setSelectedCategoryId] = useState<number | null>(1);
 
   return (
     <div className="home-page">
-      {/* 1. Fejléc és Navigáció */}
-      <Navbar />
-
       <main>
-        {/* 2. Hero Szekció (Kiemelt ajánlat és ételfotó) */}
+        {/* 1. Hero Szekció (Kiemelt ajánlat és ételfotó) */}
         <Hero />
 
-        {/* 3. Kategória Választó (API-ból/Service-ből érkező kategóriák) */}
+        {/* 2. Kategória Választó (Backendből érkező kategóriák) */}
         <CategorySelector
           selectedCategoryId={selectedCategoryId}
           onSelectCategory={(id) => setSelectedCategoryId(id)}
         />
 
-        {/* 4. Kiválasztott kategóriához tartozó ételek listája */}
+        {/* 3. Kiválasztott kategóriához tartozó ételek listája */}
         <DishesSection
           categoryId={selectedCategoryId}
-          onAddToCart={handleAddToCart}
+          onAddToCart={onAddToCart}
         />
       </main>
     </div>
