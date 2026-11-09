@@ -1,0 +1,446 @@
+/* ==========================================================================
+   Kosár Landing Page (CartPage) Stílusok - Flavoria Stílus
+   ========================================================================== */
+
+.cart-page {
+  background-color: #fdfcf9;
+  color: #1f1f1f;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Hero / Címsor Szekció */
+.cart-page-hero {
+  background: linear-gradient(rgba(15, 15, 15, 0.75), rgba(15, 15, 15, 0.85)),
+              url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+  color: #ffffff;
+  padding: 60px 24px;
+  text-align: center;
+}
+
+.cart-page-hero-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.cart-page-breadcrumbs {
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #dca85f;
+  margin-bottom: 12px;
+}
+
+.cart-page-breadcrumbs a {
+  color: #ffffff;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.cart-page-breadcrumbs a:hover {
+  color: #dca85f;
+}
+
+.cart-page-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 0 0 12px 0;
+}
+
+.cart-page-subtitle {
+  font-size: 1.05rem;
+  color: #e0ded9;
+  max-width: 600px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Fő tartalom konténer */
+.cart-page-main {
+  flex: 1;
+  max-width: 1200px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 48px 24px 80px 24px;
+}
+
+/* Üres kosár doboz */
+.cart-page-empty {
+  background-color: #ffffff;
+  border: 1px solid #ede8df;
+  border-radius: 12px;
+  padding: 70px 30px;
+  text-align: center;
+  max-width: 650px;
+  margin: 20px auto 0 auto;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+}
+
+.cart-page-empty-icon {
+  font-size: 4.5rem;
+  margin-bottom: 20px;
+  display: block;
+}
+
+.cart-page-empty-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin: 0 0 12px 0;
+}
+
+.cart-page-empty-desc {
+  font-size: 1rem;
+  color: #666666;
+  line-height: 1.6;
+  max-width: 460px;
+  margin: 0 auto 32px auto;
+}
+
+.btn-primary-gold {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  background-color: #c88a38;
+  color: #ffffff;
+  text-decoration: none;
+  font-weight: 700;
+  font-size: 0.95rem;
+  letter-spacing: 0.5px;
+  padding: 14px 32px;
+  border-radius: 6px;
+  border: none;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+}
+
+.btn-primary-gold:hover {
+  background-color: #b0752a;
+  transform: translateY(-2px);
+}
+
+/* Kétoszlopos elrendezés (Tételek vs. Összegzés) */
+.cart-layout-grid {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 36px;
+  align-items: flex-start;
+}
+
+@media (max-width: 992px) {
+  .cart-layout-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Bal oszlop: Tétellista */
+.cart-items-column {
+  background-color: #ffffff;
+  border: 1px solid #ede8df;
+  border-radius: 12px;
+  padding: 32px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+}
+
+.cart-items-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 20px;
+  border-bottom: 1px solid #ede8df;
+  margin-bottom: 24px;
+}
+
+.cart-items-headline {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin: 0;
+}
+
+.cart-clear-link {
+  background: none;
+  border: none;
+  color: #888888;
+  font-size: 0.85rem;
+  text-decoration: underline;
+  cursor: pointer;
+  transition: color 0.2s;
+}
+
+.cart-clear-link:hover {
+  color: #c93b2b;
+}
+
+/* Tétel kártyák */
+.cart-page-items {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+.cart-page-item {
+  display: flex;
+  gap: 20px;
+  padding: 20px;
+  border: 1px solid #f0ebe2;
+  border-radius: 10px;
+  background-color: #fdfcfb;
+  transition: box-shadow 0.2s, border-color 0.2s;
+}
+
+.cart-page-item:hover {
+  border-color: #dfd7c8;
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+}
+
+.cart-page-item-image {
+  width: 90px;
+  height: 90px;
+  border-radius: 8px;
+  object-fit: cover;
+  background-color: #f5f2ea;
+  flex-shrink: 0;
+}
+
+.cart-page-item-details {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.cart-page-item-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: 12px;
+}
+
+.cart-page-item-name {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin: 0 0 6px 0;
+}
+
+.cart-page-item-desc {
+  font-size: 0.85rem;
+  color: #666666;
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+}
+
+.cart-page-item-allergens {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 8px;
+}
+
+.cart-page-allergen-tag {
+  background-color: #f5f0e6;
+  color: #8c6832;
+  font-size: 0.72rem;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-weight: 600;
+}
+
+.cart-page-item-remove {
+  background: none;
+  border: none;
+  color: #aaaaaa;
+  cursor: pointer;
+  font-size: 1.1rem;
+  padding: 4px;
+  transition: color 0.2s;
+}
+
+.cart-page-item-remove:hover {
+  color: #c93b2b;
+}
+
+.cart-page-item-footer {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 1px dashed #ede8df;
+}
+
+.cart-page-unit-price {
+  font-size: 0.9rem;
+  color: #777777;
+}
+
+/* Darabszám selector */
+.cart-page-qty-ctrl {
+  display: inline-flex;
+  align-items: center;
+  border: 1px solid #dcd7ce;
+  border-radius: 6px;
+  overflow: hidden;
+  background-color: #ffffff;
+}
+
+.cart-page-qty-btn {
+  background: none;
+  border: none;
+  width: 32px;
+  height: 32px;
+  font-size: 1.1rem;
+  font-weight: 600;
+  color: #333333;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: background-color 0.15s;
+}
+
+.cart-page-qty-btn:hover {
+  background-color: #f2ede4;
+  color: #1f1f1f;
+}
+
+.cart-page-qty-num {
+  min-width: 34px;
+  text-align: center;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+.cart-page-total-price {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+/* Vissza az étlapra gomb az oszlop alján */
+.cart-back-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  background: none;
+  border: 1px solid #dcd7ce;
+  padding: 12px 24px;
+  border-radius: 6px;
+  color: #1f1f1f;
+  font-weight: 600;
+  font-size: 0.9rem;
+  margin-top: 28px;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.cart-back-btn:hover {
+  border-color: #c88a38;
+  color: #c88a38;
+  background-color: #fdfbf7;
+}
+
+/* Jobb oszlop: Rendelés Összegzése */
+.cart-summary-column {
+  position: sticky;
+  top: 24px;
+  background-color: #ffffff;
+  border: 1px solid #ede8df;
+  border-radius: 12px;
+  padding: 28px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.cart-summary-headline {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.35rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin: 0;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ede8df;
+}
+
+/* Összegző sorok */
+.cart-calc-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 0.95rem;
+  color: #555555;
+}
+
+.cart-calc-row strong {
+  color: #1f1f1f;
+}
+
+.cart-total-divider {
+  height: 1px;
+  background: #ede8df;
+  margin: 4px 0;
+}
+
+.cart-calc-total-row {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding-top: 6px;
+}
+
+.cart-calc-total-label {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #1f1f1f;
+}
+
+.cart-calc-total-amount {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #c88a38;
+}
+
+/* Pénztár CTA gomb */
+.btn-checkout-cta {
+  width: 100%;
+  background-color: #c88a38;
+  color: #ffffff;
+  border: none;
+  padding: 16px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 15px rgba(200, 138, 56, 0.25);
+  margin-top: 6px;
+}
+
+.btn-checkout-cta:hover {
+  background-color: #b0752a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(200, 138, 56, 0.35);
+}
+
+.btn-checkout-cta:active {
+  transform: translateY(0);
+}

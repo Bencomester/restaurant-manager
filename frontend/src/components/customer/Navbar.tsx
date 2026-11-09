@@ -1,6 +1,18 @@
 import React from 'react';
 
-export const Navbar: React.FC = () => {
+interface NavbarProps {
+  cartCount?: number;
+  onOpenCart?: () => void;
+  onNavigateHome?: () => void;
+  activePage?: 'home' | 'cart';
+}
+
+export const Navbar: React.FC<NavbarProps> = ({
+  cartCount = 0,
+  onOpenCart,
+  onNavigateHome,
+  activePage = 'home',
+}) => {
   return (
     <header className="flavoria-header">
       {/* Felső információs sáv */}
@@ -26,13 +38,39 @@ export const Navbar: React.FC = () => {
         <div className="nav-container">
           {/* Bal oldali menüpontok */}
           <div className="nav-links left-links">
-            <a href="#home" className="nav-link active">FŐOLDAL</a>
-            <a href="#menu" className="nav-link">ÉTLAP</a>
+            <a
+              href="#home"
+              className={`nav-link ${activePage === 'home' ? 'active' : ''}`}
+              onClick={(e) => {
+                if (onNavigateHome) {
+                  e.preventDefault();
+                  onNavigateHome();
+                }
+              }}
+            >
+              FŐOLDAL
+            </a>
+            <a
+              href="#menu"
+              className="nav-link"
+              onClick={(e) => {
+                if (onNavigateHome) {
+                  e.preventDefault();
+                  onNavigateHome();
+                }
+              }}
+            >
+              ÉTLAP
+            </a>
             <a href="#about" className="nav-link">RÓLUNK</a>
           </div>
 
           {/* Középső Logó */}
-          <div className="brand-logo">
+          <div
+            className="brand-logo"
+            style={{ cursor: 'pointer' }}
+            onClick={onNavigateHome}
+          >
             <span className="crown-icon">👑</span>
             <h1 className="brand-name">FLAVORIA</h1>
             <span className="brand-tagline">FINE DINING ÉTTEREM</span>
@@ -47,6 +85,16 @@ export const Navbar: React.FC = () => {
             <div className="nav-actions">
               <button type="button" className="icon-btn" aria-label="Keresés">🔍</button>
               <button type="button" className="icon-btn" aria-label="Profil">👤</button>
+              <button
+                type="button"
+                className={`icon-btn cart-nav-btn ${activePage === 'cart' ? 'active' : ''}`}
+                onClick={onOpenCart}
+                aria-label="Kosár megnyitása"
+                title="Kosár megtekintése"
+              >
+                🛒
+                {cartCount > 0 && <span className="cart-nav-badge">{cartCount}</span>}
+              </button>
             </div>
           </div>
         </div>
