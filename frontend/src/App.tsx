@@ -1,116 +1,92 @@
 import { useState, useEffect } from 'react';
 import { HomePage } from './pages/customer/HomePage';
 import { CartPage } from './pages/customer/CartPage';
+import { AdminPage } from './pages/admin/AdminPage';
 import { Navbar } from './components/customer/Navbar';
 import type { CartItem } from './types/cart';
 import type { MenuItemDto } from './types/menu';
 
-const CART_STORAGE_KEY = 'flavoria_cart_items';
+const CART_KEY = 'flavoria_cart_items';
+
+const getRoute = (): 'home' | 'cart' | 'admin' => {
+  const path = window.location.pathname.toLowerCase();
+  const hash = window.location.hash.toLowerCase();
+  if (path.startsWith('/admin') || hash === '#admin') return 'admin';
+  if (path.startsWith('/cart') || hash === '#cart') return 'cart';
+  return 'home';
+};
 
 function App() {
-  const [currentPage, setCurrentPage] = useState<'home' | 'cart'>(() => {
-    return window.location.hash === '#cart' ? 'cart' : 'home';
-  });
-
+  const [route, setRoute] = useState<'home' | 'cart' | 'admin'>(getRoute);
   const [cartItems, setCartItems] = useState<CartItem[]>(() => {
     try {
-      const saved = localStorage.getItem(CART_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : [];
+      return JSON.parse(localStorage.getItem(CART_KEY) || '[]');
     } catch {
       return [];
     }
   });
 
-  // Böngésző előre/vissza és hash navigáció kezelése
   useEffect(() => {
-    const handleHashChange = () => {
-      if (window.location.hash === '#cart') {
-        setCurrentPage('cart');
-      } else {
-        setCurrentPage('home');
-      }
+    const handleLocationChange = () => setRoute(getRoute());
+    window.addEventListener('popstate', handleLocationChange);
+    window.addEventListener('hashchange', handleLocationChange);
+    return () => {
+      window.removeEventListener('popstate', handleLocationChange);
+      window.removeEventListener('hashchange', handleLocationChange);
     };
-
-    window.addEventListener('hashchange', handleHashChange);
-    return () => window.removeEventListener('hashchange', handleHashChange);
   }, []);
 
-  // Kosár állapot mentése localStorage-ba
   useEffect(() => {
-    try {
-      localStorage.setItem(CART_STORAGE_KEY, JSON.stringify(cartItems));
-    } catch (e) {
-      console.error('Nem sikerült menteni a kosarat localStorage-ba:', e);
-    }
+    localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
   }, [cartItems]);
 
-  const handleNavigateHome = () => {
-    window.location.hash = '#home';
-    setCurrentPage('home');
-    window.scrollTo({ top: 0, behavior: 'smooth' });
-  };
-
-  const handleNavigateCart = () => {
-    window.location.hash = '#cart';
-    setCurrentPage('cart');
+  const navigate = (path: string) => {
+    window.history.pushState(null, '', path);
+    setRoute(getRoute());
     window.scrollTo({ top: 0, behavior: 'smooth' });
   };
 
   const handleAddToCart = (item: MenuItemDto) => {
-    setCartItems((prevItems) => {
-      const existing = prevItems.find((ci) => ci.item.id === item.id);
-      if (existing) {
-        return prevItems.map((ci) =>
-          ci.item.id === item.id ? { ...ci, quantity: ci.quantity + 1 } : ci
-        );
-      }
-      return [...prevItems, { item, quantity: 1 }];
+    setCartItems((prev) => {
+      const existing = prev.find((ci) => ci.item.id === item.id);
+      return existing
+        ? prev.map((ci) => (ci.item.id === item.id ? { ...ci, quantity: ci.quantity + 1 } : ci))
+        : [...prev, { item, quantity: 1 }];
     });
   };
 
-  const handleUpdateQuantity = (itemId: number, newQuantity: number) => {
-    if (newQuantity <= 0) {
-      handleRemoveItem(itemId);
-      return;
-    }
-    setCartItems((prevItems) =>
-      prevItems.map((ci) =>
-        ci.item.id === itemId ? { ...ci, quantity: newQuantity } : ci
-      )
+  const handleUpdateQuantity = (itemId: number, qty: number) => {
+    setCartItems((prev) =>
+      qty <= 0
+        ? prev.filter((ci) => ci.item.id !== itemId)
+        : prev.map((ci) => (ci.item.id === itemId ? { ...ci, quantity: qty } : ci))
     );
   };
 
-  const handleRemoveItem = (itemId: number) => {
-    setCartItems((prevItems) => prevItems.filter((ci) => ci.item.id !== itemId));
-  };
+  if (route === 'admin') {
+    return <AdminPage />;
+  }
 
-  const handleClearCart = () => {
-    setCartItems([]);
-  };
-
-  const totalCartCount = cartItems.reduce((sum, ci) => sum + ci.quantity, 0);
+  const totalCount = cartItems.reduce((sum, ci) => sum + ci.quantity, 0);
 
   return (
     <div className="app-root">
-      {/* 1. Globális Fejléc (élő kosár számlálóval és navigációval) */}
       <Navbar
-        cartCount={totalCartCount}
-        onOpenCart={handleNavigateCart}
-        onNavigateHome={handleNavigateHome}
-        activePage={currentPage}
+        cartCount={totalCount}
+        onOpenCart={() => navigate('#cart')}
+        onNavigateHome={() => navigate('/')}
+        activePage={route === 'cart' ? 'cart' : 'home'}
       />
-
-      {/* 2. Oldal megjelenítése a navigációs állapot alapján */}
-      {currentPage === 'home' ? (
-        <HomePage onAddToCart={handleAddToCart} />
-      ) : (
+      {route === 'cart' ? (
         <CartPage
           items={cartItems}
           onUpdateQuantity={handleUpdateQuantity}
-          onRemoveItem={handleRemoveItem}
-          onClearCart={handleClearCart}
-          onNavigateHome={handleNavigateHome}
+          onRemoveItem={(id) => handleUpdateQuantity(id, 0)}
+          onClearCart={() => setCartItems([])}
+          onNavigateHome={() => navigate('/')}
         />
+      ) : (
+        <HomePage onAddToCart={handleAddToCart} />
       )}
     </div>
   );
