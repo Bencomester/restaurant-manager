@@ -14,6 +14,7 @@ export interface MenuItemDto {
   price: number;
   description: string;
   img?: string;
+  category?: CategorySummary;
   active: boolean;
   allergens: AllergenDto[];
 }
