@@ -30,7 +30,20 @@ export const CartPage: React.FC<CartPageProps> = ({
   };
 
   const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
-    e.currentTarget.src = FALLBACK_FOOD_IMG;
+    const target = e.currentTarget;
+    if (target.src !== FALLBACK_FOOD_IMG) {
+      target.src = FALLBACK_FOOD_IMG;
+    }
+  };
+
+  /**
+   * Visszatérés közvetlenül az étlap kategóriáihoz
+   */
+  const handleBackToMenu = () => {
+    onNavigateHome();
+    setTimeout(() => {
+      document.getElementById('etlap-kategoriak')?.scrollIntoView({ behavior: 'smooth' });
+    }, 100);
   };
 
   return (
@@ -52,10 +65,10 @@ export const CartPage: React.FC<CartPageProps> = ({
         </div>
       </section>
 
-      {/* 2. Fő tartalom */}
+      {/* 2. Fő tartalom: Üres állapot VAGY Kétoszlopos tétellista + Összegzés */}
       <main className="cart-page-main">
         {items.length === 0 ? (
-          /* Üres kosár nézet */
+          /* Üres kosár nézet bátorító üzenettel és étlapra vezető gombbal */
           <div className="cart-page-empty">
             <span className="cart-page-empty-icon">🍽️</span>
             <h2 className="cart-page-empty-title">A kosara jelenleg üres</h2>
@@ -65,16 +78,16 @@ export const CartPage: React.FC<CartPageProps> = ({
             <button
               type="button"
               className="btn-primary-gold"
-              onClick={onNavigateHome}
+              onClick={handleBackToMenu}
             >
               <span>Étlap böngészése</span>
               <span>→</span>
             </button>
           </div>
         ) : (
-          /* Kétoszlopos elrendezés */
+          /* Kétoszlopos reszponzív elrendezés */
           <div className="cart-layout-grid">
-            {/* Bal oszlop: Ételek listája */}
+            {/* Bal oszlop: Kiválasztott ételek listája */}
             <div className="cart-items-column">
               <div className="cart-items-header">
                 <h2 className="cart-items-headline">
@@ -89,6 +102,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                 </button>
               </div>
 
+              {/* Tételkártyák listája */}
               <div className="cart-page-items">
                 {items.map(({ item, quantity }) => (
                   <article key={item.id} className="cart-page-item">
@@ -107,6 +121,7 @@ export const CartPage: React.FC<CartPageProps> = ({
                           {item.description && (
                             <p className="cart-page-item-desc">{item.description}</p>
                           )}
+                          {/* Allergének megjelölése */}
                           {item.allergens && item.allergens.length > 0 && (
                             <div className="cart-page-item-allergens">
                               {item.allergens.map((allergen) => (
@@ -118,17 +133,18 @@ export const CartPage: React.FC<CartPageProps> = ({
                           )}
                         </div>
 
+                        {/* Tétel törlése gomb */}
                         <button
                           type="button"
                           className="cart-page-item-remove"
                           onClick={() => onRemoveItem(item.id)}
                           title="Tétel eltávolítása"
-                          aria-label={`${item.name} eltávolítása`}
                         >
                           🗑️
                         </button>
                       </div>
 
+                      {/* Lábléc: egységár, darabszám léptető (- / +) és tételes végösszeg */}
                       <div className="cart-page-item-footer">
                         <span className="cart-page-unit-price">
                           Egységár: <strong>{formatPrice(item.price)}</strong>
@@ -139,7 +155,6 @@ export const CartPage: React.FC<CartPageProps> = ({
                             type="button"
                             className="cart-page-qty-btn"
                             onClick={() => onUpdateQuantity(item.id, quantity - 1)}
-                            aria-label="Darabszám csökkentése"
                           >
                             −
                           </button>
@@ -148,7 +163,6 @@ export const CartPage: React.FC<CartPageProps> = ({
                             type="button"
                             className="cart-page-qty-btn"
                             onClick={() => onUpdateQuantity(item.id, quantity + 1)}
-                            aria-label="Darabszám növelése"
                           >
                             +
                           </button>
@@ -163,16 +177,17 @@ export const CartPage: React.FC<CartPageProps> = ({
                 ))}
               </div>
 
+              {/* Vissza az étlaphoz másodlagos gomb */}
               <button
                 type="button"
                 className="cart-back-btn"
-                onClick={onNavigateHome}
+                onClick={handleBackToMenu}
               >
                 <span>← Vissza az étlaphoz</span>
               </button>
             </div>
 
-            {/* Jobb oszlop: Rendelés összegzés (Sticky kártya) */}
+            {/* Jobb oszlop: Rendelés összegzése (Sticky lebegő kártya) */}
             <aside className="cart-summary-column">
               <h2 className="cart-summary-headline">Rendelés Összegzése</h2>
 
@@ -184,15 +199,17 @@ export const CartPage: React.FC<CartPageProps> = ({
 
               <div className="cart-total-divider" />
 
+              {/* Fizetendő végösszeg kiemelt arany színnel */}
               <div className="cart-calc-total-row">
                 <span className="cart-calc-total-label">Fizetendő összeg:</span>
                 <span className="cart-calc-total-amount">{formatPrice(subtotal)}</span>
               </div>
 
+              {/* Rendelés leadása gomb */}
               <button
                 type="button"
                 className="btn-checkout-cta"
-                onClick={onProceedToCheckout || (() => alert('Rendelés folyamat (Adatok megadása és leadás)!'))}
+                onClick={onProceedToCheckout || (() => alert('Rendelés folyamat: Hamarosan!'))}
               >
                 <span>Tovább a rendeléshez</span>
                 <span>→</span>

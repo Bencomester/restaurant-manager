@@ -4,18 +4,41 @@ interface NavbarProps {
   cartCount?: number;
   onOpenCart?: () => void;
   onNavigateHome?: () => void;
-  activePage?: 'home' | 'cart';
+  /** Asztalfoglalásra váltás eseménykezelője */
+  onNavigateReservation?: () => void;
+  /** Jelenleg aktív oldal a navigációs link kiemeléséhez */
+  activePage?: 'home' | 'cart' | 'reservation';
 }
 
 export const Navbar: React.FC<NavbarProps> = ({
   cartCount = 0,
   onOpenCart,
   onNavigateHome,
+  onNavigateReservation,
   activePage = 'home',
 }) => {
+  const handleMenuClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (activePage !== 'home' && onNavigateHome) {
+      onNavigateHome();
+      setTimeout(() => {
+        document.getElementById('etlap-kategoriak')?.scrollIntoView({ behavior: 'smooth' });
+      }, 100);
+    } else {
+      document.getElementById('etlap-kategoriak')?.scrollIntoView({ behavior: 'smooth' });
+    }
+  };
+  const handleReservationClick = (e: React.MouseEvent<HTMLAnchorElement>) => {
+    e.preventDefault();
+    if (onNavigateReservation) {
+      onNavigateReservation();
+    } else {
+      window.location.hash = '#reservation';
+    }
+  };
+
   return (
     <header className="flavoria-header">
-      {/* Felső információs sáv */}
       <div className="top-bar">
         <div className="top-bar-container">
           <div className="top-contact">
@@ -27,16 +50,14 @@ export const Navbar: React.FC<NavbarProps> = ({
           </div>
           <div className="top-socials">
             <span>Kövess minket:</span>
-            <a href="#facebook" aria-label="Facebook">f</a>
-            <a href="#instagram" aria-label="Instagram">📸</a>
+            <a href="#facebook">f</a>
+            <a href="#instagram">📸</a>
           </div>
         </div>
       </div>
 
-      {/* Fő navigáció */}
       <nav className="main-nav">
         <div className="nav-container">
-          {/* Bal oldali menüpontok */}
           <div className="nav-links left-links">
             <a
               href="#home"
@@ -51,21 +72,13 @@ export const Navbar: React.FC<NavbarProps> = ({
               FŐOLDAL
             </a>
             <a
-              href="#menu"
+              href="#etlap-kategoriak"
               className="nav-link"
-              onClick={(e) => {
-                if (onNavigateHome) {
-                  e.preventDefault();
-                  onNavigateHome();
-                }
-              }}
+              onClick={handleMenuClick}
             >
               ÉTLAP
             </a>
-            <a href="#about" className="nav-link">RÓLUNK</a>
           </div>
-
-          {/* Középső Logó */}
           <div
             className="brand-logo"
             style={{ cursor: 'pointer' }}
@@ -76,20 +89,19 @@ export const Navbar: React.FC<NavbarProps> = ({
             <span className="brand-tagline">FINE DINING ÉTTEREM</span>
           </div>
 
-          {/* Jobb oldali menüpontok és ikonok */}
           <div className="nav-links right-links">
-            <a href="#reservation" className="nav-link">ASZTALFOGLALÁS</a>
-            <div className="nav-dropdown">
-              <a href="#pages" className="nav-link">OLDALAK ▾</a>
-            </div>
+            <a
+              href="#reservation"
+              className={`nav-link ${activePage === 'reservation' ? 'active' : ''}`}
+              onClick={handleReservationClick}
+            >
+              ASZTALFOGLALÁS
+            </a>
             <div className="nav-actions">
-              <button type="button" className="icon-btn" aria-label="Keresés">🔍</button>
-              <button type="button" className="icon-btn" aria-label="Profil">👤</button>
               <button
                 type="button"
                 className={`icon-btn cart-nav-btn ${activePage === 'cart' ? 'active' : ''}`}
                 onClick={onOpenCart}
-                aria-label="Kosár megnyitása"
                 title="Kosár megtekintése"
               >
                 🛒
