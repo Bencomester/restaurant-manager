@@ -2,7 +2,7 @@
 INSERT INTO category (name) VALUES ('Előételek'), ('Főételek'), ('Desszertek'), ('Italok');
 
 -- Ételek beszúrása
-INSERT INTO menu (name, price, description, active, category_id)
+INSERT INTO menu (name, price, description, active, category_id, img_url)
 VALUES
     ('Bruschetta', 1800, 'Pirítós friss paradicsommal és bazsalikommal', true, 1, 'https://images.unsplash.com/photo-1572695157366-5e585ab2b69f?auto=format&fit=crop&w=600&q=80'),
     ('Sajttál', 2500, 'Válogatott hazai sajtok diófélékkel', true, 1, 'https://images.unsplash.com/photo-1631379578550-7038263db699?auto=format&fit=crop&w=600&q=80'),

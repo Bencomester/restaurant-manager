@@ -1,5 +1,5 @@
 import { request } from './api';
-import type { MenuCategoryDto, MenuItemDto, CategorySummary } from '../types/menu';
+import type { MenuCategoryDto, MenuItemDto, CategorySummary, AllergenDto } from '../types/menu';
 
 /**
  * Reprezentatív kategóriaképek a kör alakú kategóriaválasztóhoz.
@@ -86,5 +86,78 @@ export const menuService = {
     const allItems = menu.flatMap((cat) => cat.items || []);
     const activeItems = allItems.filter((item) => item.active);
     return activeItems.length > 0 ? activeItems.slice(0, 3) : allItems.slice(0, 3);
+  },
+
+  /**
+   * Összes étel kilistázása az Admin felülethez.
+   */
+  async getAllMenuItems(): Promise<MenuItemDto[]> {
+    const menu = await this.getMenu();
+    return menu.flatMap((cat) => cat.items || []);
+  },
+
+  /**
+   * Új étel hozzáadása (POST /api/menu).
+   */
+  async createMenuItem(itemData: Partial<MenuItemDto>): Promise<MenuItemDto> {
+    const response = await request<MenuItemDto>('/api/menu', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(itemData),
+    });
+
+    if (response && response.success && response.data) {
+      return response.data;
+    }
+    throw new Error('Nem sikerült létrehozni az új ételt.');
+  },
+
+  /**
+   * Étel adatainak frissítése (PUT /api/menu/{id}).
+   */
+  async updateMenuItem(id: number, itemData: Partial<MenuItemDto>): Promise<MenuItemDto> {
+    const response = await request<MenuItemDto>(`/api/menu/${id}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(itemData),
+    });
+
+    if (response && response.success && response.data) {
+      return response.data;
+    }
+    throw new Error(`Nem sikerült frissíteni a(z) ${id} azonosítójú ételt.`);
+  },
+
+  /**
+   * Étel aktív/inaktív állapotának átváltása (PATCH /api/menu/{id}/status).
+   */
+  async toggleItemStatus(id: number, active: boolean): Promise<void> {
+    await request(`/api/menu/${id}/status`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ active }),
+    });
+  },
+
+  /**
+   * Étel törlése (DELETE /api/menu/{id}).
+   */
+  async deleteMenuItem(id: number): Promise<void> {
+    await request(`/api/menu/${id}`, { method: 'DELETE' });
+  },
+
+  /**
+   * Allergének lekérése az Admin formhoz (/api/allergens).
+   */
+  async getAllergens(): Promise<AllergenDto[]> {
+    try {
+      const response = await request<AllergenDto[]>('/api/allergens');
+      if (response && response.success && Array.isArray(response.data)) {
+        return response.data;
+      }
+    } catch {
+      console.warn('[menuService] Allergének nem érhetők el a backendről.');
+    }
+    return [];
   },
 };
