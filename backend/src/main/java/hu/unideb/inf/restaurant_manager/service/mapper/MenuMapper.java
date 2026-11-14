@@ -4,10 +4,11 @@ import hu.unideb.inf.restaurant_manager.data.entity.AllergenEntity;
 import hu.unideb.inf.restaurant_manager.data.entity.MenuEntity;
 import hu.unideb.inf.restaurant_manager.data.repository.AllergenRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.CategoryRepository;
-import hu.unideb.inf.restaurant_manager.service.dto.MenuResponseDto.MenuItemDto;
+import hu.unideb.inf.restaurant_manager.service.dto.MenuDto.MenuItemDto;
 import hu.unideb.inf.restaurant_manager.service.dto.MenuSaveDto;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+import org.mapstruct.MappingTarget;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.HashSet;
@@ -33,6 +34,12 @@ public abstract class MenuMapper {
     @Mapping(target = "category", expression = "java(categoryRepository.findById(menuDto.getCategoryId()).orElseThrow(() -> new IllegalArgumentException(\"Category not found with id: \" + menuDto.getCategoryId())))")
     @Mapping(target = "allergens", expression = "java(mapAllergens(menuDto.getAllergenIds()))")
     public abstract MenuEntity toEntity(MenuSaveDto menuDto);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "imgUrl", source = "img")
+    @Mapping(target = "category", expression = "java(categoryRepository.findById(menuDto.getCategoryId()).orElseThrow(() -> new IllegalArgumentException(\"Category not found with id: \" + menuDto.getCategoryId())))")
+    @Mapping(target = "allergens", expression = "java(mapAllergens(menuDto.getAllergenIds()))")
+    public abstract void updateEntityFromDto(MenuSaveDto menuDto, @MappingTarget MenuEntity entity);
 
     public abstract List<MenuEntity> toEntity(List<MenuSaveDto> menuDto);
 
