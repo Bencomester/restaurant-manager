@@ -9,5 +9,4 @@ class RestaurantManagerApplicationTests {
 	@Test
 	void contextLoads() {
 	}
-
 }
