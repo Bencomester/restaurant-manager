@@ -1,0 +1,267 @@
+/* ==========================================================================
+   Éttermi Alaptervrajz (TableMap.css) - Pixelpontos 3D Ortografikus Látványterv
+   ========================================================================== */
+
+.table-map-wrapper {
+  background-color: #ffffff;
+  border: 1px solid #ede8df;
+  border-radius: 16px;
+  padding: 24px;
+  box-shadow: 0 4px 25px rgba(0, 0, 0, 0.03);
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+}
+
+/* 1. Alaprajz Fejléc: Cím és Jelmagyarázat */
+.floor-plan-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 16px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #ede8df;
+}
+
+.floor-plan-title-block {
+  display: flex;
+  flex-direction: column;
+}
+
+.floor-plan-subtitle {
+  font-size: 0.75rem;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: #c88a38;
+  font-weight: 700;
+}
+
+.floor-plan-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.4rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin: 2px 0 0 0;
+}
+
+/* Jelmagyarázat */
+.table-map-legend {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+  flex-wrap: wrap;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #555555;
+}
+
+.legend-dot {
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+}
+
+.legend-dot.available {
+  background-color: #22c55e;
+  box-shadow: 0 0 0 3px #dcfce7;
+}
+
+.legend-dot.selected {
+  background-color: #c88a38;
+  box-shadow: 0 0 0 3px #fef3c7;
+}
+
+.legend-dot.occupied {
+  background-color: #ef4444;
+  box-shadow: 0 0 0 3px #fee2e2;
+}
+
+/* ==========================================================================
+   2. 3D Alaptervrajz Színpad & Látványterv (1200x896)
+   ========================================================================== */
+
+.floorplan-3d-card {
+  background: radial-gradient(circle at 50% 30%, #2b2823 0%, #151412 100%);
+  border-radius: 16px;
+  padding: 16px;
+  box-shadow: 0 10px 40px rgba(0, 0, 0, 0.15);
+  display: flex;
+  justify-content: center;
+}
+
+.floorplan-3d-stage {
+  position: relative;
+  width: 100%;
+  max-width: 860px;
+  aspect-ratio: 1200 / 896;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.5), inset 0 0 30px rgba(0, 0, 0, 0.6);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  container-type: inline-size;
+}
+
+/* A tiszta ortografikus 3D renderkép */
+.floorplan-3d-render {
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  pointer-events: none;
+}
+
+/* Tájékozódási pont a tervrajzon */
+.stage-landmark {
+  position: absolute;
+  z-index: 5;
+  border-radius: 14px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  pointer-events: none;
+  backdrop-filter: blur(6px);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.45);
+}
+
+.entrance-landmark {
+  bottom: clamp(4px, 1.2cqw, 12px);
+  left: 50%;
+  transform: translateX(-50%);
+  background: rgba(15, 15, 15, 0.75);
+  color: #fb923c;
+  border: 1px solid rgba(251, 146, 60, 0.4);
+  font-size: clamp(7px, 1.1cqw, 11px);
+  padding: clamp(2px, 0.5cqw, 5px) clamp(6px, 1.4cqw, 14px);
+}
+
+/* ==========================================================================
+   3. Pixelpontosan Illeszkedő Reszponzív Asztal Jelölők (Table Pins)
+   ========================================================================== */
+
+.table-pin-anchor {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  z-index: 10;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* Meleg fényudvar a kiválasztott asztal felett */
+.table-spotlight-halo {
+  position: absolute;
+  width: clamp(36px, 9cqw, 85px);
+  height: clamp(36px, 9cqw, 85px);
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(200, 138, 56, 0.7) 0%, rgba(200, 138, 56, 0) 70%);
+  pointer-events: none;
+  animation: pulseSpotlight 2s infinite ease-in-out;
+}
+
+@keyframes pulseSpotlight {
+  0%, 100% {
+    transform: scale(0.95);
+    opacity: 0.75;
+  }
+  50% {
+    transform: scale(1.15);
+    opacity: 1;
+  }
+}
+
+/* Reszponzív asztal jelölő gomb (Pin) */
+.table-pin-btn {
+  position: relative;
+  border: none;
+  outline: none;
+  padding: clamp(2px, 0.55cqw, 6px) clamp(5px, 1.1cqw, 12px);
+  border-radius: 999px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0;
+  cursor: pointer;
+  box-shadow: 0 0.4cqw 1.5cqw rgba(0, 0, 0, 0.55);
+  backdrop-filter: blur(6px);
+  transition: all 0.22s cubic-bezier(0.16, 1, 0.3, 1);
+  min-width: clamp(28px, 5cqw, 48px);
+}
+
+/* 1. SZABAD ASZTAL (Emerald Green) */
+.table-pin-btn.available {
+  background: rgba(22, 101, 52, 0.88);
+  border: 1.5px solid #4ade80;
+  color: #ffffff;
+}
+
+.table-pin-btn.available:hover {
+  transform: scale(1.16);
+  background: rgba(21, 128, 61, 0.98);
+  border-color: #86efac;
+  box-shadow: 0 6px 20px rgba(74, 222, 128, 0.6), 0 0 15px rgba(74, 222, 128, 0.45);
+}
+
+/* 2. KIVÁLASZTOTT ASZTAL (Flavoria Gold) */
+.table-pin-btn.selected {
+  background: #c88a38;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  transform: scale(1.22);
+  box-shadow: 0 0 28px rgba(200, 138, 56, 0.9), 0 6px 20px rgba(0, 0, 0, 0.6);
+  z-index: 20;
+}
+
+/* 3. FOGLALT ASZTAL (Coral / Red) */
+.table-pin-btn.occupied {
+  background: rgba(185, 28, 28, 0.85);
+  border: 1.5px solid rgba(252, 165, 165, 0.6);
+  color: #ffffff;
+  cursor: not-allowed;
+  opacity: 0.82;
+}
+
+/* Gomb belső szövegek - reszponzív méretezéssel */
+.pin-number {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: clamp(8.5px, 1.7cqw, 15px);
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.pin-capacity {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(6px, 1cqw, 9.5px);
+  font-weight: 600;
+  line-height: 1;
+  opacity: 0.95;
+}
+
+.pin-status-tag {
+  font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+  font-size: clamp(5px, 0.8cqw, 7.5px);
+  font-weight: 800;
+  text-transform: uppercase;
+  margin-top: 1px;
+  letter-spacing: 0.3px;
+}
+
+.pin-status-tag.active {
+  color: #fef08a;
+}
+
+/* Mobil finomhangolás */
+@media (max-width: 600px) {
+  .floorplan-3d-card {
+    padding: 8px;
+  }
+}

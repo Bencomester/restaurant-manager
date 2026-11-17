@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { HomePage } from './pages/customer/HomePage';
 import { CartPage } from './pages/customer/CartPage';
+import { ReservationPage } from './pages/customer/ReservationPage';
 import { AdminPage } from './pages/admin/AdminPage';
 import { Navbar } from './components/customer/Navbar';
 import type { CartItem } from './types/cart';
@@ -8,16 +9,17 @@ import type { MenuItemDto } from './types/menu';
 
 const CART_KEY = 'flavoria_cart_items';
 
-const getRoute = (): 'home' | 'cart' | 'admin' => {
+const getRoute = (): 'home' | 'cart' | 'reservation' | 'admin' => {
     const path = window.location.pathname.toLowerCase();
     const hash = window.location.hash.toLowerCase();
     if (path.startsWith('/admin') || hash === '#admin') return 'admin';
+    if (path.startsWith('/reservation') || hash === '#reservation') return 'reservation';
     if (path.startsWith('/cart') || hash === '#cart') return 'cart';
     return 'home';
 };
 
 function App() {
-    const [route, setRoute] = useState<'home' | 'cart' | 'admin'>(getRoute);
+    const [route, setRoute] = useState<'home' | 'cart' | 'reservation' | 'admin'>(getRoute);
     const [cartItems, setCartItems] = useState<CartItem[]>(() => {
         try {
             return JSON.parse(localStorage.getItem(CART_KEY) || '[]');
@@ -75,9 +77,12 @@ function App() {
                 cartCount={totalCount}
                 onOpenCart={() => navigate('#cart')}
                 onNavigateHome={() => navigate('/')}
-                activePage={route === 'cart' ? 'cart' : 'home'}
+                onNavigateReservation={() => navigate('#reservation')}
+                activePage={route === 'reservation' ? 'reservation' : route === 'cart' ? 'cart' : 'home'}
             />
-            {route === 'cart' ? (
+            {route === 'reservation' ? (
+                <ReservationPage onNavigateHome={() => navigate('/')} />
+            ) : route === 'cart' ? (
                 <CartPage
                     items={cartItems}
                     onUpdateQuantity={handleUpdateQuantity}
@@ -86,7 +91,10 @@ function App() {
                     onNavigateHome={() => navigate('/')}
                 />
             ) : (
-                <HomePage onAddToCart={handleAddToCart} />
+                <HomePage
+                    onAddToCart={handleAddToCart}
+                    onNavigateReservation={() => navigate('#reservation')}
+                />
             )}
         </div>
     );
