@@ -1,0 +1,140 @@
+package hu.unideb.inf.restaurant_manager;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.context.WebApplicationContext;
+
+import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
+import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
+
+@SpringBootTest
+@Transactional
+class MenuControllerIntegrationTests {
+
+    @Autowired
+    private WebApplicationContext context;
+
+    private MockMvc mockMvc;
+
+    @BeforeEach
+    void setUp() {
+        mockMvc = MockMvcBuilders
+                .webAppContextSetup(context)
+                .apply(springSecurity())
+                .build();
+    }
+
+    @Test
+    void menuCrudAndBranchesShouldWork() throws Exception {
+        mockMvc.perform(get("/api/menu"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data[0].categoryId").value(1));
+
+        mockMvc.perform(get("/api/menu/1"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Bruschetta"));
+
+        mockMvc.perform(get("/api/menu/999"))
+                .andExpect(status().isBadRequest());
+
+        String menuWithAllergens = """
+                {
+                  "name": "Gulyásleves",
+                  "price": 2400,
+                  "description": "Marhagulyás",
+                  "img": "http://img.url",
+                  "active": true,
+                  "categoryId": 1,
+                  "allergenIds": [1, 2]
+                }
+                """;
+        mockMvc.perform(post("/api/menu")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(menuWithAllergens))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Gulyásleves"));
+
+        String menuWithoutAllergens = """
+                {
+                  "name": "Ásványvíz",
+                  "price": 500,
+                  "description": "Szénsavas",
+                  "active": false,
+                  "categoryId": 4
+                }
+                """;
+        mockMvc.perform(put("/api/menu/1")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(menuWithoutAllergens))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.active").value(false));
+
+        mockMvc.perform(delete("/api/menu/2")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isOk());
+    }
+
+    @Test
+    void categoryAndAllergenCrudShouldWork() throws Exception {
+        // Category endpoints
+        mockMvc.perform(get("/api/menu/category"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/menu/category/1"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/menu/category/999"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/menu/category/1/items"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.items").isArray());
+
+        mockMvc.perform(post("/api/menu/category")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Levesek\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Levesek"));
+
+        mockMvc.perform(put("/api/menu/category/1")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Friss Előételek\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Friss Előételek"));
+
+        mockMvc.perform(get("/api/menu/allergen"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/menu/allergen/1"))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/menu/allergen/999"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/menu/allergen")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Szója\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Szója"));
+
+        mockMvc.perform(put("/api/menu/allergen/1")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Glutén (Búza)\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Glutén (Búza)"));
+    }
+}

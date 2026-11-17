@@ -1,0 +1,15 @@
+package hu.unideb.inf.restaurant_manager.data.repository;
+
+import hu.unideb.inf.restaurant_manager.data.entity.OrderEntity;
+import hu.unideb.inf.restaurant_manager.data.enums.OrderStatus;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.List;
+
+@Repository
+public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
+    List<OrderEntity> findAllByUser_idOrderByCreatedAtDesc(Long userId);
+    List<OrderEntity> findAllByStatusOrderByCreatedAtAsc(OrderStatus status);
+    List<OrderEntity> findAllByOrderByCreatedAtDesc();
+}
