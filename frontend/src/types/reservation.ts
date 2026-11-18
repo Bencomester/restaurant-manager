@@ -11,12 +11,11 @@ export interface RestaurantTable {
 
 /**
  * Asztalfoglalási kérelem típusa (POST kérés a backend felé).
- * Minimális adatmodell: csak az asztal és a választott időpont szükséges.
+ * Minimális adatmodell: csak az asztal azonosítója szükséges,
+ * a felhasználó a session cookie-ból jön, és a foglalás a fizetésig él.
  */
 export interface ReservationRequest {
   tableId: number;
-  reservationDate: string; // Formátum: YYYY-MM-DD
-  reservationTime: string; // Formátum: HH:mm (pl. 18:00)
 }
 
 /**
@@ -25,7 +24,6 @@ export interface ReservationRequest {
 export interface ReservationResponse {
   reservationId: string;
   tableNumber: number;
-  reservationDate: string;
-  reservationTime: string;
   status: 'CONFIRMED' | 'PENDING';
+  message?: string;
 }

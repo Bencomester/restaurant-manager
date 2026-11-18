@@ -27,16 +27,26 @@ const DEFAULT_TABLES: RestaurantTable[] = [
 
 export const reservationService = {
   /**
-   * Lekéri az asztalok listáját a választott dátumra és idősávra.
-   * Ha a backend végpont (/api/tables) még nincs kész, a tesztadatokkal válaszol.
+   * Lekéri az asztalok aktuális listáját és foglaltsági állapotát.
+   * Kezeli a natív Spring Boot listát [...] és a { success, data } csomagolt választ is,
+   * valamint automatikusan illeszti a mezőneveket (number/tableNumber, available/isAvailable).
    */
-  async getTables(date: string, time: string): Promise<RestaurantTable[]> {
+  async getTables(): Promise<RestaurantTable[]> {
     try {
-      const response = await request<RestaurantTable[]>(
-        `/api/tables?date=${encodeURIComponent(date)}&time=${encodeURIComponent(time)}`
-      );
-      if (response && response.success && Array.isArray(response.data)) {
-        return response.data;
+      const response = await request<any>('/api/tables');
+      const rawList = Array.isArray(response)
+        ? response
+        : response && response.success && Array.isArray(response.data)
+        ? response.data
+        : null;
+
+      if (rawList) {
+        return rawList.map((t: any) => ({
+          id: t.id,
+          tableNumber: t.tableNumber ?? t.number,
+          capacity: t.capacity,
+          isAvailable: t.isAvailable ?? t.available ?? true,
+        }));
       }
       return DEFAULT_TABLES;
     } catch {
@@ -46,20 +56,27 @@ export const reservationService = {
   },
 
   /**
-   * Elküldi az asztalfoglalást a backend felé.
+   * Elküldi az asztalfoglalást a backend felé (csak a tableId-t küldve,
+   * a felhasználót a backend a session cookie-ból azonosítja).
    * Amíg a backend /api/reservations nincs kész, szimulált sikeres válasszal tér vissza.
    */
   async createReservation(
     data: ReservationRequest
   ): Promise<ReservationResponse> {
     try {
-      const response = await request<ReservationResponse>('/api/reservations', {
+      const response = await request<any>('/api/reservations', {
         method: 'POST',
         body: JSON.stringify(data),
       });
 
-      if (response && response.success && response.data) {
-        return response.data;
+      const resData = response && response.success && response.data ? response.data : response;
+      if (resData && (resData.reservationId || resData.tableNumber || resData.status)) {
+        return {
+          reservationId: String(resData.reservationId ?? `FLV-${data.tableId}`),
+          tableNumber: resData.tableNumber ?? resData.number ?? data.tableId,
+          status: resData.status ?? 'CONFIRMED',
+          message: resData.message ?? 'Az asztal lefoglalva a fizetésig.',
+        };
       }
     } catch {
       // Szimulált backend válasz felület-teszteléshez
@@ -70,9 +87,8 @@ export const reservationService = {
     return {
       reservationId: `FLV-${randomId}`,
       tableNumber: data.tableId,
-      reservationDate: data.reservationDate,
-      reservationTime: data.reservationTime,
       status: 'CONFIRMED',
+      message: 'Az asztal lefoglalva a fizetésig.',
     };
   },
 };

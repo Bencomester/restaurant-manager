@@ -12,20 +12,10 @@ interface ReservationPageProps {
   onNavigateHome: () => void;
 }
 
-const AVAILABLE_TIMES = ['12:00', '13:30', '18:00', '19:30', '21:00'];
-
-// Mai nap YYYY-MM-DD formátumban
-const getTodayString = () => {
-  const today = new Date();
-  return today.toISOString().split('T')[0];
-};
-
 export const ReservationPage: React.FC<ReservationPageProps> = ({
   onNavigateHome,
 }) => {
   const [tables, setTables] = useState<RestaurantTable[]>([]);
-  const [selectedDate, setSelectedDate] = useState<string>(getTodayString());
-  const [selectedTime, setSelectedTime] = useState<string>('18:00');
   const [selectedTable, setSelectedTable] = useState<RestaurantTable | null>(null);
 
   // Foglalás állapota
@@ -33,24 +23,23 @@ export const ReservationPage: React.FC<ReservationPageProps> = ({
   const [confirmedReservation, setConfirmedReservation] =
     useState<ReservationResponse | null>(null);
 
-  // Asztalok betöltése a választott időpontra
+  // Asztalok aktuális állapotának betöltése
   useEffect(() => {
     let isMounted = true;
-    reservationService.getTables(selectedDate, selectedTime).then((data) => {
+    reservationService.getTables().then((data) => {
       if (!isMounted) return;
       setTables(data);
-      // Ha a korábban kijelölt asztal az új időpontban foglalt, feloldjuk a kijelölést
       setSelectedTable((prev) => {
         if (!prev) return null;
-        const currentInNewSlot = data.find((t) => t.id === prev.id);
-        return currentInNewSlot && currentInNewSlot.isAvailable ? prev : null;
+        const current = data.find((t) => t.id === prev.id);
+        return current && current.isAvailable ? prev : null;
       });
     });
 
     return () => {
       isMounted = false;
     };
-  }, [selectedDate, selectedTime]);
+  }, []);
 
   const handleSelectTable = (table: RestaurantTable) => {
     setSelectedTable(table);
@@ -63,8 +52,6 @@ export const ReservationPage: React.FC<ReservationPageProps> = ({
     try {
       const response = await reservationService.createReservation({
         tableId: selectedTable.id,
-        reservationDate: selectedDate,
-        reservationTime: selectedTime,
       });
       setConfirmedReservation(response);
     } catch (err) {
@@ -95,8 +82,7 @@ export const ReservationPage: React.FC<ReservationPageProps> = ({
           </nav>
           <h1 className="reservation-title">ASZTALFOGLALÁS</h1>
           <p className="reservation-subtitle">
-            Válassza ki a kívánt időpontot, és kattintson a lefoglalni kívánt
-            asztalra az alaprajzon!
+            Kattintson a lefoglalni kívánt szabad asztalra az alaprajzon! A foglalás a fizetésig érvényes marad.
           </p>
         </div>
       </section>
@@ -109,7 +95,7 @@ export const ReservationPage: React.FC<ReservationPageProps> = ({
             <div className="success-icon">✓</div>
             <h2 className="success-title">Sikeres asztalfoglalás!</h2>
             <p className="success-desc">
-              Köszönjük! Az asztalt sikeresen lefoglaltuk az Ön számára.
+              Köszönjük! Az asztalt sikeresen lefoglaltuk, és a számla kifizetéséig fenntartjuk az Ön számára.
             </p>
 
             <div className="success-details-box">
@@ -122,11 +108,8 @@ export const ReservationPage: React.FC<ReservationPageProps> = ({
                 <strong>{confirmedReservation.tableNumber}. asztal</strong>
               </div>
               <div className="success-details-row">
-                <span>Dátum és Időpont:</span>
-                <strong>
-                  {confirmedReservation.reservationDate} –{' '}
-                  {confirmedReservation.reservationTime}
-                </strong>
+                <span>Állapot:</span>
+                <strong>Fizetésig fenntartva</strong>
               </div>
             </div>
 
@@ -140,38 +123,6 @@ export const ReservationPage: React.FC<ReservationPageProps> = ({
           </div>
         ) : (
           <div className="reservation-container-centered">
-            {/* Dátum és Idősáv választó vezérlősáv */}
-            <div className="datetime-selector-bar">
-              <div className="datetime-field">
-                <label className="datetime-label">1. Válasszon dátumot</label>
-                <input
-                  type="date"
-                  className="datetime-input"
-                  min={getTodayString()}
-                  value={selectedDate}
-                  onChange={(e) => setSelectedDate(e.target.value)}
-                />
-              </div>
-
-              <div className="datetime-field">
-                <label className="datetime-label">2. Válasszon idősávot</label>
-                <div className="timeslot-chips">
-                  {AVAILABLE_TIMES.map((time) => (
-                    <button
-                      key={time}
-                      type="button"
-                      className={`timeslot-btn ${
-                        selectedTime === time ? 'active' : ''
-                      }`}
-                      onClick={() => setSelectedTime(time)}
-                    >
-                      {time}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            </div>
-
             {/* Interaktív alaptervrajz (mozi-stílusú térkép) */}
             <TableMap
               tables={tables}
@@ -188,9 +139,7 @@ export const ReservationPage: React.FC<ReservationPageProps> = ({
                     <strong className="summary-table">
                       {selectedTable.tableNumber}. asztal ({selectedTable.capacity} fős)
                     </strong>
-                    <span className="summary-time">
-                      {selectedDate} – {selectedTime}
-                    </span>
+                    <span className="summary-time">Fizetésig lefoglalva</span>
                   </div>
                 ) : (
                   <span className="summary-placeholder">
