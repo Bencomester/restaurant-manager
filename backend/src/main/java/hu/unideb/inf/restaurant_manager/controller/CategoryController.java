@@ -2,7 +2,7 @@ package hu.unideb.inf.restaurant_manager.controller;
 
 import hu.unideb.inf.restaurant_manager.service.CategoryService;
 import hu.unideb.inf.restaurant_manager.service.dto.CategoryDto;
-import hu.unideb.inf.restaurant_manager.service.dto.MenuResponseDto;
+import hu.unideb.inf.restaurant_manager.service.dto.MenuDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -27,7 +27,7 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}/items")
-    public MenuResponseDto getCategoryWithItems(@PathVariable Long id) {
+    public MenuDto getCategoryWithItems(@PathVariable Long id) {
         return categoryService.findCategoryWithItems(id);
     }
 

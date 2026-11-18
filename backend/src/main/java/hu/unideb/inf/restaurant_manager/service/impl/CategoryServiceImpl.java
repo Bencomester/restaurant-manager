@@ -5,7 +5,7 @@ import hu.unideb.inf.restaurant_manager.data.repository.CategoryRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.MenuRepository;
 import hu.unideb.inf.restaurant_manager.service.CategoryService;
 import hu.unideb.inf.restaurant_manager.service.dto.CategoryDto;
-import hu.unideb.inf.restaurant_manager.service.dto.MenuResponseDto;
+import hu.unideb.inf.restaurant_manager.service.dto.MenuDto;
 import hu.unideb.inf.restaurant_manager.service.mapper.CategoryMapper;
 import hu.unideb.inf.restaurant_manager.service.mapper.MenuMapper;
 import lombok.RequiredArgsConstructor;
@@ -27,27 +27,24 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional(readOnly = true)
     public List<CategoryDto> findAll() {
-        return categoryRepository.findAll().stream().map(categoryMapper::toDto).sorted(Comparator.comparingLong(CategoryDto::getId)).toList();
+        return categoryRepository.findAll().stream()
+                .map(categoryMapper::toDto)
+                .sorted(Comparator.comparingLong(CategoryDto::getId))
+                .toList();
     }
 
     @Override
     @Transactional(readOnly = true)
     public CategoryDto findById(Long id) {
-        CategoryEntity entity = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("No category found with id " + id));
-        return categoryMapper.toDto(entity);
+        return categoryMapper.toDto(getCategoryOrThrow(id));
     }
 
     @Override
     @Transactional(readOnly = true)
-    public MenuResponseDto findCategoryWithItems(Long id) {
-        CategoryEntity category = categoryRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Category not found with id: " + id));
-        var itemDtos = menuRepository.findAllByCategory_id(id)
-                .stream()
-                .map(menuMapper::toDto)
-                .toList();
-        return new MenuResponseDto(category.getId(), category.getName(), itemDtos);
+    public MenuDto findCategoryWithItems(Long id) {
+        CategoryEntity category = getCategoryOrThrow(id);
+        var itemDtos = menuMapper.toDto(menuRepository.findAllByCategory_id(id));
+        return new MenuDto(category.getId(), category.getName(), itemDtos);
     }
 
     @Override
@@ -61,21 +58,20 @@ public class CategoryServiceImpl implements CategoryService {
     @Override
     @Transactional
     public CategoryDto update(Long id, CategoryDto categoryDto) {
-        CategoryEntity categoryEntity = categoryRepository.findById(id).orElseThrow(
-                () -> new IllegalArgumentException("No category found with id " + id));
+        CategoryEntity categoryEntity = getCategoryOrThrow(id);
         categoryEntity.setName(categoryDto.getName());
-        categoryRepository.save(categoryEntity);
-        return categoryMapper.toDto(categoryEntity);
+        return categoryMapper.toDto(categoryRepository.save(categoryEntity));
     }
 
     @Override
     @Transactional
     public void deleteById(Long id) {
-        if (!categoryRepository.existsById(id)) {
-            throw new IllegalArgumentException("Category with id=" + id + " does not exist");
-        }
-        else  {
-            categoryRepository.deleteById(id);
-        }
+        CategoryEntity categoryEntity = getCategoryOrThrow(id);
+        categoryRepository.delete(categoryEntity);
+    }
+
+    private CategoryEntity getCategoryOrThrow(Long id) {
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new IllegalArgumentException("Category not found with id: " + id));
     }
 }

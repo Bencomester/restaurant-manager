@@ -1,8 +1,8 @@
 package hu.unideb.inf.restaurant_manager.controller;
 
 import hu.unideb.inf.restaurant_manager.service.MenuService;
-import hu.unideb.inf.restaurant_manager.service.dto.MenuResponseDto;
-import hu.unideb.inf.restaurant_manager.service.dto.MenuResponseDto.MenuItemDto;
+import hu.unideb.inf.restaurant_manager.service.dto.MenuDto;
+import hu.unideb.inf.restaurant_manager.service.dto.MenuDto.MenuItemDto;
 import hu.unideb.inf.restaurant_manager.service.dto.MenuSaveDto;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -18,7 +18,7 @@ public class MenuController {
     private final MenuService menuService;
 
     @GetMapping
-    public List<MenuResponseDto> getCategorizedMenu() {
+    public List<MenuDto> getCategorizedMenu() {
         return menuService.getCategorizedMenu();
     }
 

@@ -1,0 +1,23 @@
+package hu.unideb.inf.restaurant_manager.service.mapper;
+
+import hu.unideb.inf.restaurant_manager.data.entity.UserEntity;
+import hu.unideb.inf.restaurant_manager.service.dto.UserDto;
+import hu.unideb.inf.restaurant_manager.service.dto.UserSaveDto;
+import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
+
+import java.util.List;
+
+@Mapper(componentModel = "spring")
+public interface UserMapper {
+
+    UserDto toDto(UserEntity entity);
+
+    List<UserDto> toDto(List<UserEntity> entities);
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "role", ignore = true)
+    @Mapping(target = "orders", ignore = true)
+    @Mapping(target = "authorities", ignore = true)
+    UserEntity toEntity(UserSaveDto dto);
+}

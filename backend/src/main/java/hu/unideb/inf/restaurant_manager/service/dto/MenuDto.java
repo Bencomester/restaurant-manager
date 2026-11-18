@@ -9,7 +9,7 @@ import java.util.List;
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class MenuResponseDto {
+public class MenuDto {
     private Long categoryId;
     private String categoryName;
     private List<MenuItemDto> items;
