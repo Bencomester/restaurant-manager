@@ -4,6 +4,7 @@ interface NavbarProps {
   cartCount?: number;
   onOpenCart?: () => void;
   onNavigateHome?: () => void;
+  onOpenLogin?: () => void;
   activePage?: 'home' | 'cart';
 }
 
@@ -11,6 +12,7 @@ export const Navbar: React.FC<NavbarProps> = ({
   cartCount = 0,
   onOpenCart,
   onNavigateHome,
+  onOpenLogin,
   activePage = 'home',
 }) => {
   return (
@@ -84,7 +86,15 @@ export const Navbar: React.FC<NavbarProps> = ({
             </div>
             <div className="nav-actions">
               <button type="button" className="icon-btn" aria-label="Keresés">🔍</button>
-              <button type="button" className="icon-btn" aria-label="Profil">👤</button>
+              <button
+                type="button"
+                className="icon-btn"
+                aria-label="Profil"
+                title="Bejelentkezés"
+                onClick={onOpenLogin || (() => { window.location.hash = '#login'; })}
+              >
+                👤
+              </button>
               <button
                 type="button"
                 className={`icon-btn cart-nav-btn ${activePage === 'cart' ? 'active' : ''}`}
