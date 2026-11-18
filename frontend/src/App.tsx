@@ -6,6 +6,7 @@ import { RegisterPage } from './pages/customer/RegisterPage';
 import { AdminPage } from './pages/admin/AdminPage';
 import { Navbar } from './components/customer/Navbar';
 import { authService } from './services/authService';
+import { CartNotification } from './components/customer/CartNotification';
 import type { CartItem } from './types/cart';
 import type { MenuItemDto } from './types/menu';
 import type { UserDto } from './types/auth';
@@ -35,6 +36,7 @@ function App() {
             return [];
         }
     });
+    const [notificationItem, setNotificationItem] = useState<MenuItemDto | null>(null);
 
     useEffect(() => {
         const handleLocationChange = () => setRoute(getRoute());
@@ -63,6 +65,7 @@ function App() {
                 ? prev.map((ci) => (ci.item.id === item.id ? { ...ci, quantity: ci.quantity + 1 } : ci))
                 : [...prev, { item, quantity: 1 }];
         });
+        setNotificationItem(item);
     };
 
     const handleUpdateQuantity = (itemId: number, qty: number) => {
@@ -129,6 +132,16 @@ function App() {
             ) : (
                 <HomePage onAddToCart={handleAddToCart} />
             )}
+
+            {/* Kosárba helyezés felugró visszajelzés (Popup / Toast) */}
+            <CartNotification
+                item={notificationItem}
+                onClose={() => setNotificationItem(null)}
+                onGoToCart={() => {
+                    setNotificationItem(null);
+                    navigate('#cart');
+                }}
+            />
         </div>
     );
 }
