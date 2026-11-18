@@ -19,11 +19,22 @@ export type AppRoute = 'home' | 'cart' | 'reservation' | 'admin' | 'login' | 're
 const getRoute = (): AppRoute => {
     const path = window.location.pathname.toLowerCase();
     const hash = window.location.hash.toLowerCase();
-    if (path.startsWith('/admin') || hash === '#admin') return 'admin';
-    if (path.startsWith('/reservation') || hash === '#reservation') return 'reservation';
-    if (path.startsWith('/cart') || hash === '#cart') return 'cart';
-    if (path.startsWith('/login') || hash === '#login') return 'login';
-    if (path.startsWith('/register') || hash === '#register') return 'register';
+
+    // 1. Ha van hash a címben (pl. #register vagy #login), annak elsőbbsége van
+    if (hash === '#admin' || hash.startsWith('#admin')) return 'admin';
+    if (hash === '#reservation' || hash.startsWith('#reservation')) return 'reservation';
+    if (hash === '#cart' || hash.startsWith('#cart')) return 'cart';
+    if (hash === '#register' || hash.startsWith('#register')) return 'register';
+    if (hash === '#login' || hash.startsWith('#login')) return 'login';
+    if (hash === '#home') return 'home';
+
+    // 2. Pathname-alapú ellenőrzés
+    if (path.endsWith('/admin') || path === '/admin') return 'admin';
+    if (path.endsWith('/reservation') || path === '/reservation') return 'reservation';
+    if (path.endsWith('/cart') || path === '/cart') return 'cart';
+    if (path.endsWith('/register') || path === '/register') return 'register';
+    if (path.endsWith('/login') || path === '/login') return 'login';
+
     return 'home';
 };
 
@@ -53,8 +64,14 @@ function App() {
         localStorage.setItem(CART_KEY, JSON.stringify(cartItems));
     }, [cartItems]);
 
-    const navigate = (path: string) => {
-        window.history.pushState(null, '', path);
+    const navigate = (to: string) => {
+        let destination = to;
+        // Ha relatív hash-t kap (pl. '#register' vagy '#login'), akkor a gyökérhez fűzzük,
+        // így nem lesz /login#register vagy /register#login hiba
+        if (destination.startsWith('#')) {
+            destination = '/' + destination;
+        }
+        window.history.pushState(null, '', destination);
         setRoute(getRoute());
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
@@ -95,7 +112,7 @@ function App() {
         return (
             <LoginPage
                 onSuccess={handleLoginSuccess}
-                onNavigateRegister={() => navigate('#register')}
+                onNavigateRegister={() => navigate('/register')}
                 onNavigateHome={() => navigate('/')}
             />
         );
@@ -105,7 +122,7 @@ function App() {
         return (
             <RegisterPage
                 onSuccess={handleRegisterSuccess}
-                onNavigateLogin={() => navigate('#login')}
+                onNavigateLogin={() => navigate('/login')}
                 onNavigateHome={() => navigate('/')}
             />
         );
@@ -117,9 +134,10 @@ function App() {
         <div className="app-root">
             <Navbar
                 cartCount={totalCount}
-                onOpenCart={() => navigate('#cart')}
+                onOpenCart={() => navigate('/cart')}
                 onNavigateHome={() => navigate('/')}
-                onNavigateReservation={() => navigate('#reservation')}
+                onNavigateReservation={() => navigate('/reservation')}
+                onNavigateLogin={() => navigate('/login')}
                 activePage={route === 'reservation' ? 'reservation' : route === 'cart' ? 'cart' : 'home'}
             />
             {route === 'reservation' ? (
@@ -135,7 +153,7 @@ function App() {
             ) : (
                 <HomePage
                     onAddToCart={handleAddToCart}
-                    onNavigateReservation={() => navigate('#reservation')}
+                    onNavigateReservation={() => navigate('/reservation')}
                 />
             )}
 
@@ -145,7 +163,7 @@ function App() {
                 onClose={() => setNotificationItem(null)}
                 onGoToCart={() => {
                     setNotificationItem(null);
-                    navigate('#cart');
+                    navigate('/cart');
                 }}
             />
         </div>

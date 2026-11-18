@@ -1,0 +1,192 @@
+/* ==========================================================================
+   Flavoria Navbár Stílusok (Navbar.css)
+   ========================================================================== */
+
+.flavoria-header {
+  width: 100%;
+  background: #ffffff;
+  border-bottom: 1px solid #ede8df;
+  position: relative;
+  z-index: 50;
+}
+
+.top-bar {
+  background-color: #f7f5f0;
+  border-bottom: 1px solid #ede8df;
+  font-size: 0.8rem;
+  color: #777777;
+  padding: 6px 0;
+}
+
+.top-bar-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.top-contact {
+  display: flex;
+  gap: 16px;
+}
+
+.top-info {
+  font-weight: 500;
+  letter-spacing: 0.5px;
+}
+
+.top-socials {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.top-socials a {
+  color: #777777;
+  text-decoration: none;
+  font-weight: 600;
+  transition: color 0.2s;
+}
+
+.top-socials a:hover {
+  color: #c88a38;
+}
+
+/* Fő Navigáció */
+.main-nav {
+  padding: 16px 0;
+}
+
+.nav-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 24px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.nav-links {
+  display: flex;
+  align-items: center;
+  gap: 28px;
+}
+
+.nav-link {
+  text-decoration: none;
+  font-size: 0.85rem;
+  font-weight: 600;
+  letter-spacing: 1px;
+  color: #333333;
+  transition: color 0.2s;
+}
+
+.nav-link:hover,
+.nav-link.active {
+  color: #c88a38;
+}
+
+/* Márka / Logó */
+.brand-logo {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  user-select: none;
+}
+
+.crown-icon {
+  font-size: 1.1rem;
+  color: #c88a38;
+}
+
+.brand-name {
+  margin: 2px 0 0;
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 1.7rem;
+  font-weight: 700;
+  letter-spacing: 4px;
+  color: #111111;
+}
+
+.brand-tagline {
+  font-size: 0.65rem;
+  letter-spacing: 3px;
+  color: #888888;
+  font-weight: 500;
+}
+
+/* Jobb oldali akciógombok */
+.nav-actions {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-left: 12px;
+}
+
+/* Navbár kerek ikon gombok: Profil és Kosár egységes arany/meleg dizájnnal */
+.nav-actions .icon-btn.profile-nav-btn,
+.nav-actions .icon-btn.cart-nav-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid #e5dccf;
+  background-color: #faf7f2;
+  color: #c88a38;
+  cursor: pointer;
+  transition: all 0.25s ease;
+  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.nav-actions .icon-btn.profile-nav-btn:hover,
+.nav-actions .icon-btn.profile-nav-btn.active,
+.nav-actions .icon-btn.cart-nav-btn:hover,
+.nav-actions .icon-btn.cart-nav-btn.active {
+  background-color: #c88a38;
+  border-color: #c88a38;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(200, 138, 56, 0.28);
+  transform: translateY(-2px);
+}
+
+.nav-actions .icon-btn.profile-nav-btn svg,
+.nav-actions .icon-btn.cart-nav-btn svg {
+  display: block;
+  stroke: currentColor;
+  transition: stroke 0.2s ease;
+}
+
+/* Kosár számláló jelvény */
+.nav-actions .cart-nav-badge {
+  position: absolute;
+  top: -3px;
+  right: -5px;
+  background-color: #c88a38;
+  color: #ffffff;
+  font-size: 0.68rem;
+  font-weight: 800;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.2);
+  border: 1.5px solid #ffffff;
+  line-height: 1;
+}
+
+.nav-actions .icon-btn.cart-nav-btn:hover .cart-nav-badge,
+.nav-actions .icon-btn.cart-nav-btn.active .cart-nav-badge {
+  background-color: #111111;
+  color: #ffffff;
+  border-color: #c88a38;
+}
+

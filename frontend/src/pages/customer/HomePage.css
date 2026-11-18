@@ -662,12 +662,41 @@
 }
 
 
-/* Navbár kosár ikon és számláló jelvény */
-.cart-nav-btn {
-  position: relative;
+/* Navbár kerek akciógombok: Profil és Kosár */
+.nav-actions .icon-btn.profile-nav-btn,
+.nav-actions .icon-btn.cart-nav-btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  border: 1.5px solid #e5dccf;
+  background-color: #faf7f2;
+  color: var(--flavoria-gold);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  padding: 0;
+  position: relative;
+  box-sizing: border-box;
+}
+
+.nav-actions .icon-btn.profile-nav-btn:hover,
+.nav-actions .icon-btn.profile-nav-btn.active,
+.nav-actions .icon-btn.cart-nav-btn:hover,
+.nav-actions .icon-btn.cart-nav-btn.active {
+  background-color: var(--flavoria-gold);
+  border-color: var(--flavoria-gold);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(200, 138, 56, 0.28);
+  transform: translateY(-2px);
+}
+
+.nav-actions .icon-btn.profile-nav-btn svg,
+.nav-actions .icon-btn.cart-nav-btn svg {
+  display: block;
+  stroke: currentColor;
+  transition: stroke 0.2s ease;
 }
 
 .cart-nav-badge {

@@ -124,10 +124,8 @@ export const CartPage: React.FC<CartPageProps> = ({
         </div>
       </section>
 
-      {/* 2. Fő tartalom: Üres állapot VAGY Kétoszlopos tétellista + Összegzés */}
+      {/* 2. Fő tartalom: Sikeres rendelés VAGY Üres állapot VAGY Kétoszlopos tétellista + Összegzés */}
       <main className="cart-page-main">
-        {items.length === 0 ? (
-          /* Üres kosár nézet bátorító üzenettel és étlapra vezető gombbal */
         {completedOrder ? (
           /* Sikeres rendelés megerősítő nézet */
           <div className="cart-order-success-card">
