@@ -1,0 +1,294 @@
+/* ==========================================================================
+   Asztalfoglalási Oldal (ReservationPage.css) - Flavoria Mozi-Stílusú Elrendezés
+   ========================================================================== */
+
+.reservation-page {
+  background-color: #fdfcf9;
+  color: #1f1f1f;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+}
+
+/* Hero Fejléc */
+.reservation-hero {
+  background: linear-gradient(rgba(15, 15, 15, 0.75), rgba(15, 15, 15, 0.85)),
+              url('https://images.unsplash.com/photo-1517248135467-4c7edcad34c4?auto=format&fit=crop&w=1600&q=80') center/cover no-repeat;
+  color: #ffffff;
+  padding: 60px 24px;
+  text-align: center;
+}
+
+.reservation-hero-container {
+  max-width: 900px;
+  margin: 0 auto;
+}
+
+.reservation-breadcrumbs {
+  font-size: 0.85rem;
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  color: #dca85f;
+  margin-bottom: 12px;
+}
+
+.reservation-breadcrumbs a {
+  color: #ffffff;
+  text-decoration: none;
+  transition: color 0.2s;
+}
+
+.reservation-breadcrumbs a:hover {
+  color: #dca85f;
+}
+
+.reservation-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2.8rem;
+  font-weight: 700;
+  letter-spacing: 1px;
+  margin: 0 0 12px 0;
+}
+
+.reservation-subtitle {
+  font-size: 1.05rem;
+  color: #e0ded9;
+  max-width: 650px;
+  margin: 0 auto;
+  line-height: 1.6;
+}
+
+/* Fő tartalom */
+.reservation-main {
+  flex: 1;
+  max-width: 1000px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 40px 24px 80px 24px;
+}
+
+.reservation-container-centered {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+/* Időpont & Dátum választó sáv */
+.datetime-selector-bar {
+  background-color: #ffffff;
+  border: 1px solid #ede8df;
+  border-radius: 12px;
+  padding: 24px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.02);
+  display: flex;
+  gap: 32px;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.datetime-field {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.datetime-label {
+  font-size: 0.85rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+}
+
+.datetime-input {
+  padding: 10px 14px;
+  border: 1px solid #dcd7ce;
+  border-radius: 6px;
+  font-size: 0.95rem;
+  font-family: inherit;
+  color: #1f1f1f;
+  outline: none;
+  background-color: #fcfbfa;
+}
+
+.datetime-input:focus {
+  border-color: #c88a38;
+}
+
+/* Idősáv gombok */
+.timeslot-chips {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.timeslot-btn {
+  background-color: #fcfbfa;
+  border: 1px solid #dcd7ce;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: #333333;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.timeslot-btn:hover {
+  border-color: #c88a38;
+  color: #c88a38;
+}
+
+.timeslot-btn.active {
+  background-color: #c88a38;
+  border-color: #c88a38;
+  color: #ffffff;
+  font-weight: 700;
+}
+
+/* Alsó foglalási állapotsáv */
+.reservation-action-bar {
+  background-color: #ffffff;
+  border: 1px solid #ede8df;
+  border-radius: 12px;
+  padding: 20px 24px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.03);
+}
+
+@media (max-width: 650px) {
+  .reservation-action-bar {
+    flex-direction: column;
+    align-items: stretch;
+    text-align: center;
+  }
+}
+
+.selected-summary {
+  display: flex;
+  align-items: center;
+}
+
+.summary-label {
+  font-size: 0.85rem;
+  color: #777777;
+  text-transform: uppercase;
+  margin-right: 8px;
+}
+
+.summary-table {
+  font-size: 1.25rem;
+  color: #1f1f1f;
+  margin-right: 12px;
+  font-weight: 700;
+}
+
+.summary-time {
+  font-size: 0.95rem;
+  color: #c88a38;
+  font-weight: 600;
+}
+
+.summary-placeholder {
+  color: #777777;
+  font-size: 0.95rem;
+}
+
+/* Megerősítő gomb */
+.btn-confirm-reservation {
+  background-color: #c88a38;
+  color: #ffffff;
+  border: none;
+  padding: 14px 28px;
+  border-radius: 6px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: background-color 0.2s, transform 0.15s;
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 10px;
+  box-shadow: 0 4px 15px rgba(200, 138, 56, 0.25);
+}
+
+.btn-confirm-reservation:hover:not(:disabled) {
+  background-color: #b0752a;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(200, 138, 56, 0.35);
+}
+
+.btn-confirm-reservation:disabled {
+  background-color: #dcd7ce;
+  cursor: not-allowed;
+  box-shadow: none;
+  transform: none;
+}
+
+/* Sikeres foglalás visszaigazoló nézet */
+.reservation-success-card {
+  background-color: #ffffff;
+  border: 1px solid #ede8df;
+  border-radius: 12px;
+  padding: 50px 30px;
+  text-align: center;
+  max-width: 550px;
+  margin: 30px auto 0 auto;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.03);
+}
+
+.success-icon {
+  font-size: 4rem;
+  margin-bottom: 16px;
+}
+
+.success-title {
+  font-family: 'Playfair Display', Georgia, serif;
+  font-size: 2rem;
+  font-weight: 700;
+  color: #1f1f1f;
+  margin: 0 0 10px 0;
+}
+
+.success-desc {
+  font-size: 0.95rem;
+  color: #666666;
+  max-width: 440px;
+  margin: 0 auto 24px auto;
+  line-height: 1.5;
+}
+
+.success-details-box {
+  background-color: #fbf9f4;
+  border: 1px solid #ede4d5;
+  border-radius: 8px;
+  padding: 20px;
+  text-align: left;
+  margin-bottom: 28px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  font-size: 0.9rem;
+}
+
+.success-details-row {
+  display: flex;
+  justify-content: space-between;
+  border-bottom: 1px dashed #e5dfd4;
+  padding-bottom: 8px;
+}
+
+.success-details-row:last-child {
+  border-bottom: none;
+  padding-bottom: 0;
+}
+
+.success-details-row strong {
+  color: #1f1f1f;
+}

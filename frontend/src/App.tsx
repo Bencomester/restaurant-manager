@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { HomePage } from './pages/customer/HomePage';
 import { CartPage } from './pages/customer/CartPage';
+import { ReservationPage } from './pages/customer/ReservationPage';
 import { LoginPage } from './pages/customer/LoginPage';
 import { RegisterPage } from './pages/customer/RegisterPage';
 import { AdminPage } from './pages/admin/AdminPage';
@@ -118,10 +119,12 @@ function App() {
                 cartCount={totalCount}
                 onOpenCart={() => navigate('#cart')}
                 onNavigateHome={() => navigate('/')}
-                onOpenLogin={() => navigate('#login')}
-                activePage={route === 'cart' ? 'cart' : 'home'}
+                onNavigateReservation={() => navigate('#reservation')}
+                activePage={route === 'reservation' ? 'reservation' : route === 'cart' ? 'cart' : 'home'}
             />
-            {route === 'cart' ? (
+            {route === 'reservation' ? (
+                <ReservationPage onNavigateHome={() => navigate('/')} />
+            ) : route === 'cart' ? (
                 <CartPage
                     items={cartItems}
                     onUpdateQuantity={handleUpdateQuantity}
@@ -130,7 +133,10 @@ function App() {
                     onNavigateHome={() => navigate('/')}
                 />
             ) : (
-                <HomePage onAddToCart={handleAddToCart} />
+                <HomePage
+                    onAddToCart={handleAddToCart}
+                    onNavigateReservation={() => navigate('#reservation')}
+                />
             )}
 
             {/* Kosárba helyezés felugró visszajelzés (Popup / Toast) */}

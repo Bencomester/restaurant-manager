@@ -219,13 +219,15 @@
   font-family: var(--flavoria-font-sans);
 }
 
-.btn-primary {
+.btn-primary,
+.flavoria-hero .btn-primary {
   background-color: var(--flavoria-gold);
   color: #ffffff;
   border: 1px solid var(--flavoria-gold);
 }
 
-.btn-primary:hover {
+.btn-primary:hover,
+.flavoria-hero .btn-primary:hover {
   background-color: var(--flavoria-gold-hover);
   border-color: var(--flavoria-gold-hover);
   box-shadow: 0 6px 16px rgba(200, 138, 56, 0.3);

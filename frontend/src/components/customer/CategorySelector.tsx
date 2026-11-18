@@ -2,6 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { menuService } from '../../services/menuService';
 import type { CategorySummary } from '../../types/menu';
 
+const FALLBACK_CATEGORY_IMG =
+  'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80';
+
 interface CategorySelectorProps {
   selectedCategoryId?: number | null;
   onSelectCategory?: (categoryId: number) => void;
@@ -24,15 +27,16 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
         if (!isMounted) return;
         setCategories(data);
         if (data.length > 0) {
-          const initialId = data[0].categoryId;
-          setInternalSelectedId(initialId);
-          if (onSelectCategory && selectedCategoryId === undefined) {
-            onSelectCategory(initialId);
+          const firstCatId = data[0].categoryId;
+          setInternalSelectedId(firstCatId);
+
+          if (onSelectCategory && (selectedCategoryId === undefined || selectedCategoryId === null)) {
+            onSelectCategory(firstCatId);
           }
         }
       })
       .catch((err) => {
-        console.error('Hiba a kategóriák betöltésekor:', err);
+        console.error('[CategorySelector] Hiba a kategóriák betöltésekor:', err);
       })
       .finally(() => {
         if (isMounted) setLoading(false);
@@ -41,14 +45,23 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
     return () => {
       isMounted = false;
     };
-  }, [onSelectCategory, selectedCategoryId]);
+  }, []);
 
-  const activeId = selectedCategoryId !== undefined ? selectedCategoryId : internalSelectedId;
+  const activeId = selectedCategoryId !== undefined && selectedCategoryId !== null
+    ? selectedCategoryId
+    : internalSelectedId;
 
   const handleSelect = (categoryId: number) => {
     setInternalSelectedId(categoryId);
     if (onSelectCategory) {
       onSelectCategory(categoryId);
+    }
+  };
+
+  const handleImageError = (e: React.SyntheticEvent<HTMLImageElement>) => {
+    const target = e.currentTarget;
+    if (target.src !== FALLBACK_CATEGORY_IMG) {
+      target.src = FALLBACK_CATEGORY_IMG;
     }
   };
 
@@ -68,6 +81,10 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
           <span className="loading-spinner"></span>
           <p>Kategóriák betöltése...</p>
         </div>
+      ) : categories.length === 0 ? (
+        <div className="categories-empty">
+          <p>Jelenleg nincsenek elérhető étlap kategóriák.</p>
+        </div>
       ) : (
         <div className="categories-grid">
           {categories.map((category) => {
@@ -86,6 +103,7 @@ export const CategorySelector: React.FC<CategorySelectorProps> = ({
                     alt={category.categoryName}
                     className="category-image"
                     loading="lazy"
+                    onError={handleImageError}
                   />
                 </div>
                 <span className="category-name">{category.categoryName}</span>

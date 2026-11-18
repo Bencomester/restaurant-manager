@@ -21,16 +21,21 @@ export const DishesSection: React.FC<DishesSectionProps> = ({
     if (categoryId === null) return;
 
     let isMounted = true;
+    setIsLoading(true);
+    setItems([]);
 
     menuService
       .getMenuItemsByCategory(categoryId)
       .then((data) => {
         if (!isMounted) return;
-        setItems(data);
-        setIsLoading(false);
+        // Csak az aktív ételeket jelenítjük meg a vendégek számára
+        const activeDishes = (data || []).filter((item) => item.active !== false);
+        setItems(activeDishes);
       })
       .catch((err) => {
-        console.error('Hiba az ételek betöltésekor:', err);
+        console.error('[DishesSection] Hiba az ételek betöltésekor:', err);
+      })
+      .finally(() => {
         if (isMounted) setIsLoading(false);
       });
 
@@ -74,28 +79,26 @@ export const DishesSection: React.FC<DishesSectionProps> = ({
                 className="dish-card"
                 style={{ '--card-index': index } as React.CSSProperties}
               >
-                {item.img && (
-                  <div className="dish-image-wrapper">
-                    <img
-                      src={item.img}
-                      alt={item.name}
-                      className="dish-image"
-                      loading="lazy"
-                      onError={handleImageError}
-                    />
-                    <div className="dish-price-badge">{formatPrice(item.price)}</div>
-                  </div>
-                )}
+                {/* Étel fotója árcédula jelvénnyel */}
+                <div className="dish-image-wrapper">
+                  <img
+                    src={item.img || FALLBACK_FOOD_IMG}
+                    alt={item.name}
+                    className="dish-image"
+                    loading="lazy"
+                    onError={handleImageError}
+                  />
+                  <div className="dish-price-badge">{formatPrice(item.price)}</div>
+                </div>
 
                 <div className="dish-content">
                   <div className="dish-header">
                     <h4 className="dish-name">{item.name}</h4>
-                    {!item.img && (
-                      <span className="dish-price-inline">{formatPrice(item.price)}</span>
-                    )}
                   </div>
 
-                  <p className="dish-description">{item.description}</p>
+                  {item.description && (
+                    <p className="dish-description">{item.description}</p>
+                  )}
 
                   {item.allergens && item.allergens.length > 0 && (
                     <div className="dish-allergens">
