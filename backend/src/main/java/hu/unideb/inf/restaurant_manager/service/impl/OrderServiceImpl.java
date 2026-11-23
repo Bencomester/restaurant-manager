@@ -14,8 +14,8 @@ import hu.unideb.inf.restaurant_manager.service.mapper.OrderMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import java.util.List;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -33,7 +33,7 @@ public class OrderServiceImpl implements OrderService {
     public List<OrderDto> findAll() {
         // TODO: 1. Kérd le az összes rendelést időrend szerint csökkenő sorrendben az orderRepository.findAllByOrderByCreatedAtDesc() hívással.
         // TODO: 2. Alakítsd át a listát az orderMapper.toDto(...) segítségével, és add vissza.
-        return List.of();
+        return orderMapper.toDto(orderRepository.findAllByOrderByCreatedAtDesc());
     }
 
     @Override
@@ -42,7 +42,9 @@ public class OrderServiceImpl implements OrderService {
         // TODO: 1. Keresd meg a rendelést a getOrderOrThrow(id) segédmetódussal.
         // TODO: 2. Ellenőrizd a jogosultságot a securityUtil.validateAccess(order.getUser().getId()) hívással (vendég csak a saját rendelését láthatja).
         // TODO: 3. Alakítsd át OrderDto-vá az orderMapper.toDto(...) segítségével, és add vissza.
-        return null;
+        OrderEntity order = getOrderOrThrow(id);
+        securityUtil.validateAccess(order.getUser().getId());
+        return orderMapper.toDto(order);
     }
 
     @Override
@@ -52,7 +54,9 @@ public class OrderServiceImpl implements OrderService {
         // TODO: 2. Ellenőrizd a getUserOrThrow(userId) segédmetódussal, hogy létezik-e a felhasználó.
         // TODO: 3. Kérd le a felhasználó rendeléseit az orderRepository.findAllByUser_idOrderByCreatedAtDesc(userId) metódussal,
         //          alakítsd át őket az orderMapper.toDto(...) segítségével, és add vissza.
-        return List.of();
+        securityUtil.validateAccess(userId);
+        getOrderOrThrow(userId);
+        return orderRepository.findAllByUser_idOrderByCreatedAtDesc(userId).stream().map(orderMapper::toDto).collect(Collectors.toList());
     }
 
     @Override
@@ -67,7 +71,18 @@ public class OrderServiceImpl implements OrderService {
         // TODO: 5. Alakítsd át a createDto.getItems() listát OrderItemEntity listává a buildOrderItem(order, itemDto) segédmetódussal,
         //          majd add hozzá őket a rendeléshez (order.getItems().addAll(orderItems)).
         // TODO: 6. Mentsd el a rendelést az orderRepository.save(order) metódussal, majd alakítsd át és add vissza az orderMapper.toDto(...) segítségével.
-        return null;
+        securityUtil.validateAccess(createDto.getUserId());
+        UserEntity userId = getUserOrThrow(createDto.getUserId());
+        OrderEntity order = new OrderEntity();
+        order.setUser(userId);
+        order.setNote(createDto.getNote());
+        order.setStatus(OrderStatus.PENDING);
+        if (createDto.getTableId() != null) {
+            order.setTable(getTableOrThrow(createDto.getTableId()));
+        }
+        List<OrderItemEntity> orderItems = createDto.getItems().stream().map(item -> buildOrderItem(order, item)).toList();
+        order.getItems().addAll(orderItems);
+        return orderMapper.toDto(orderRepository.save(order));
     }
 
     @Override
@@ -78,7 +93,17 @@ public class OrderServiceImpl implements OrderService {
         // TODO: 3. Frissítsd a note mezőt, valamint a table mezőt (ha updateDto.getTableId() != null -> getTableOrThrow(...), különben null).
         // TODO: 4. Ürítsd ki a meglévő tételeket (order.getItems().clear()), majd töltsd fel az új tételekkel a buildOrderItem(...) segítségével.
         // TODO: 5. Mentsd el a rendelést az orderRepository.save(order) metódussal, és add vissza DTO-ként.
-        return null;
+        OrderEntity order = getOrderOrThrow(id);
+        securityUtil.validateAccess(order.getUser().getId());
+        order.setNote(updateDto.getNote());
+        if (updateDto.getTableId() != null) {order.setTable(getTableOrThrow(updateDto.getTableId()));}
+        else order.setTable(null);
+        order.getItems().clear();
+        List<OrderItemEntity> newItems = updateDto.getItems().stream()
+                .map(itemDto -> buildOrderItem(order, itemDto))
+                .toList();
+        order.getItems().addAll(newItems);
+        return orderMapper.toDto(orderRepository.save(order));
     }
 
     private OrderItemEntity buildOrderItem(OrderEntity order, OrderCreateDto.OrderItemDto itemDto) {
@@ -86,7 +111,17 @@ public class OrderServiceImpl implements OrderService {
         // TODO: 2. Ellenőrizd, hogy aktív-e: if (!Boolean.TRUE.equals(menu.getActive())) -> dobj IllegalArgumentException kivételt!
         // TODO: 3. Hozz létre egy új OrderItemEntity-t, állítsd be rajta az order-t, a menu-t, az amount-ot (itemDto.getAmount()),
         //          és a price-t az étel adatbázisban szereplő árára (menu.getPrice()), majd add vissza.
-        return null;
+        MenuEntity menu = getMenuOrThrow(itemDto.getMenuId());
+        if (!Boolean.TRUE.equals(menu.getActive()))
+        {
+            throw new IllegalArgumentException("It is not active");
+        }
+        OrderItemEntity orderItem = new OrderItemEntity();
+        orderItem.setOrder(order);
+        orderItem.setMenu(menu);
+        orderItem.setAmount(itemDto.getAmount());
+        orderItem.setPrice(menu.getPrice());
+        return orderItem;
     }
 
     @Override
@@ -95,7 +130,9 @@ public class OrderServiceImpl implements OrderService {
         // TODO: 1. Keresd meg a rendelést a getOrderOrThrow(id) segédmetódussal.
         // TODO: 2. Állítsd be az új státuszt: order.setStatus(status).
         // TODO: 3. Mentsd el a rendelést az orderRepository.save(order) hívással, és add vissza az orderMapper.toDto(...) eredményét.
-        return null;
+        OrderEntity order = getOrderOrThrow(id);
+        order.setStatus(status);
+        return orderMapper.toDto(orderRepository.save(order));
     }
 
     @Override
@@ -104,6 +141,9 @@ public class OrderServiceImpl implements OrderService {
         // TODO: 1. Keresd meg a rendelést a getOrderOrThrow(id) segédmetódussal.
         // TODO: 2. Ellenőrizd a jogosultságot a securityUtil.validateAccess(order.getUser().getId()) hívással.
         // TODO: 3. Töröld a rendelést az orderRepository.delete(order) metódussal.
+        OrderEntity order = getOrderOrThrow(id);
+        securityUtil.validateAccess(order.getUser().getId());
+        orderRepository.delete(order);
     }
 
     private OrderEntity getOrderOrThrow(Long id) {
