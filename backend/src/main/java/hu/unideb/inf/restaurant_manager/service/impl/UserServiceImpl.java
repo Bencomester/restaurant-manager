@@ -75,10 +75,10 @@ public class UserServiceImpl implements UserService {
     @PreAuthorize("hasRole('ADMIN') or @securityUtil.isSelf(#id)")
     public UserDto update(Long id, UserSaveDto saveDto) {
         UserEntity entity = getUserOrThrow(id);
-        if (userRepository.existsByUsername(saveDto.getUsername()) && !entity.getUsername().equals(saveDto.getUsername())) {
+        if (!entity.getUsername().equals(saveDto.getUsername()) && userRepository.existsByUsername(saveDto.getUsername())) {
             throw new IllegalArgumentException("Username already exists");
         }
-        if (userRepository.existsByEmail(saveDto.getEmail()) && !entity.getEmail().equals(saveDto.getEmail())) {
+        if (!entity.getEmail().equals(saveDto.getEmail()) && userRepository.existsByEmail(saveDto.getEmail())) {
             throw new IllegalArgumentException("Email already exists");
         }
         entity.setUsername(saveDto.getUsername());

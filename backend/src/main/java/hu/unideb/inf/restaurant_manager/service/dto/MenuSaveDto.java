@@ -22,7 +22,7 @@ public class MenuSaveDto {
     private String img;
 
     @NotNull(message = "Item active status is required")
-    private boolean active = true;
+    private Boolean active = true;
 
     @NotNull(message = "Category ID is required")
     private Long categoryId;
