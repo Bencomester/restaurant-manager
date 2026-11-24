@@ -6,6 +6,9 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 
+import java.util.ArrayList;
+import java.util.List;
+
 @Entity
 @Table(name = "restaurant_table")
 @Getter
@@ -24,6 +27,9 @@ public class TableEntity {
     @Column(nullable = false)
     private Integer capacity;
 
-    @Column(nullable = false)
-    private Boolean available = true;
+    @OneToOne(mappedBy = "table", fetch = FetchType.EAGER)
+    private UserEntity user;
+
+    @OneToMany(mappedBy = "table")
+    private List<OrderEntity> orders = new ArrayList<>();
 }

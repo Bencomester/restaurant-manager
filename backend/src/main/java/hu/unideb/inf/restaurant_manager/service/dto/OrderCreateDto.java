@@ -18,10 +18,6 @@ public class OrderCreateDto {
     @NotNull(message = "User ID is required")
     private Long userId;
 
-    // TODO: make table ID mandatory
-    // @NotNull(message = "Table ID is required")
-    private Long tableId;
-
     private String note;
 
     @NotEmpty(message = "Order must contain at least one item")

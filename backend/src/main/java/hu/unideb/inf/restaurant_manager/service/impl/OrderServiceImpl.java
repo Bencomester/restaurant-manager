@@ -5,7 +5,6 @@ import hu.unideb.inf.restaurant_manager.data.entity.*;
 import hu.unideb.inf.restaurant_manager.data.enums.OrderStatus;
 import hu.unideb.inf.restaurant_manager.data.repository.MenuRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.OrderRepository;
-import hu.unideb.inf.restaurant_manager.data.repository.TableRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.UserRepository;
 import hu.unideb.inf.restaurant_manager.service.OrderService;
 import hu.unideb.inf.restaurant_manager.service.dto.OrderCreateDto;
@@ -23,7 +22,6 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
-    private final TableRepository tableRepository;
     private final MenuRepository menuRepository;
     private final OrderMapper orderMapper;
     private final SecurityUtil securityUtil;
@@ -56,14 +54,15 @@ public class OrderServiceImpl implements OrderService {
         securityUtil.validateAccess(createDto.getUserId());
         UserEntity user = getUserOrThrow(createDto.getUserId());
 
+        if (user.getTable() == null) {
+            throw new IllegalArgumentException("User must select a table before placing an order");
+        }
+
         OrderEntity order = new OrderEntity();
         order.setUser(user);
+        order.setTable(user.getTable());
         order.setNote(createDto.getNote());
         order.setStatus(OrderStatus.PENDING);
-
-        if (createDto.getTableId() != null) {
-            order.setTable(getTableOrThrow(createDto.getTableId()));
-        }
 
         List<OrderItemEntity> orderItems = createDto.getItems().stream()
                 .map(itemDto -> buildOrderItem(order, itemDto))
@@ -79,7 +78,6 @@ public class OrderServiceImpl implements OrderService {
         OrderEntity order = getOrderOrThrow(id);
         securityUtil.validateAccess(order.getUser().getId());
         order.setNote(updateDto.getNote());
-        order.setTable(updateDto.getTableId() != null ? getTableOrThrow(updateDto.getTableId()) : null);
 
         List<OrderItemEntity> updatedItems = updateDto.getItems().stream()
                 .map(itemDto -> buildOrderItem(order, itemDto))
@@ -108,7 +106,13 @@ public class OrderServiceImpl implements OrderService {
     public OrderDto updateStatus(Long id, OrderStatus status) {
         OrderEntity order = getOrderOrThrow(id);
         order.setStatus(status);
-        return orderMapper.toDto(orderRepository.save(order));
+        OrderEntity savedOrder = orderRepository.saveAndFlush(order);
+
+        if (status == OrderStatus.COMPLETED && savedOrder.getTable() != null) {
+            releaseTableIfNoActiveOrders(savedOrder.getTable());
+        }
+
+        return orderMapper.toDto(savedOrder);
     }
 
     @Override
@@ -117,6 +121,17 @@ public class OrderServiceImpl implements OrderService {
         OrderEntity order = getOrderOrThrow(id);
         securityUtil.validateAccess(order.getUser().getId());
         orderRepository.delete(order);
+    }
+
+    private void releaseTableIfNoActiveOrders(TableEntity table) {
+        if (!orderRepository.existsByTable_IdAndStatusIn(table.getId(), OrderStatus.activeStatuses())) {
+            UserEntity seatedUser = table.getUser();
+            if (seatedUser != null) {
+                seatedUser.setTable(null);
+                userRepository.saveAndFlush(seatedUser);
+            }
+            table.setUser(null);
+        }
     }
 
     private OrderEntity getOrderOrThrow(Long id) {
@@ -132,10 +147,5 @@ public class OrderServiceImpl implements OrderService {
     private MenuEntity getMenuOrThrow(Long id) {
         return menuRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Menu item not found with id: " + id));
-    }
-
-    private TableEntity getTableOrThrow(Long id) {
-        return tableRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Table not found with id: " + id));
     }
 }

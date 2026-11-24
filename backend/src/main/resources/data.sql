@@ -30,22 +30,22 @@ VALUES
     (5, 1), (5, 2), (5, 3), (5, 4),
     (6, 1), (6, 2), (6, 4);
 
--- Felhasználók beszúrása (jelszó mindegyikhez: "password")
-INSERT INTO users (username, name, email, phone, pass, role) VALUES
-    ('janos', 'Kovács János', 'janos@example.com', '+36301234567', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'GUEST'),
-    ('pincer1', 'Nagy Péter', 'pincer1@restaurant.hu', '+36301112222', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'WAITER'),
-    ('szakacs1', 'Tóth Gábor', 'szakacs1@restaurant.hu', '+36303334444', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'COOK'),
-    ('admin', 'Adminisztrátor', 'admin@restaurant.hu', '+36309998888', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'ADMIN');
-
 -- Asztalok beszúrása
-INSERT INTO restaurant_table (number, capacity, available) VALUES
-    (1, 4, true),
-    (2, 2, true),
-    (3, 6, false);
+INSERT INTO restaurant_table (number, capacity) VALUES
+                                                    (1, 4),
+                                                    (2, 2),
+                                                    (3, 6);
+
+-- Felhasználók beszúrása (jelszó mindegyikhez: "password")
+INSERT INTO users (username, name, email, phone, pass, role, table_id) VALUES
+    ('janos', 'Kovács János', 'janos@example.com', '+36301234567', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'GUEST', 1),
+    ('pincer1', 'Nagy Péter', 'pincer1@restaurant.hu', '+36301112222', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'WAITER', NULL),
+    ('szakacs1', 'Tóth Gábor', 'szakacs1@restaurant.hu', '+36303334444', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'COOK', NULL),
+    ('admin', 'Adminisztrátor', 'admin@restaurant.hu', '+36309998888', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'ADMIN', NULL);
 
 -- Minta rendelés beszúrása
 INSERT INTO orders (table_id, status, user_id, created_at, updated_at, note) VALUES
-    (NULL, 'PENDING', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Kérjük a szószt külön tálkában hozni.');
+    (1, 'PENDING', 1, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP, 'Kérjük a szószt külön tálkában hozni.');
 
 -- Minta rendelés tételek (MENU_ORDER: 2x Bruschetta + 1x Kézműves Hamburger)
 INSERT INTO menu_order (menu_id, order_id, amount, price) VALUES
