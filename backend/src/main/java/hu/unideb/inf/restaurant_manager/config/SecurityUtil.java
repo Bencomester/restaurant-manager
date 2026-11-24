@@ -1,13 +1,13 @@
 package hu.unideb.inf.restaurant_manager.config;
 
 import hu.unideb.inf.restaurant_manager.data.entity.UserEntity;
-import hu.unideb.inf.restaurant_manager.data.enums.Role;
+import hu.unideb.inf.restaurant_manager.data.repository.OrderRepository;
+import hu.unideb.inf.restaurant_manager.data.repository.TableRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.UserRepository;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import jakarta.servlet.http.HttpSession;
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -23,6 +23,8 @@ import org.springframework.stereotype.Component;
 public class SecurityUtil {
 
     private final UserRepository userRepository;
+    private final OrderRepository orderRepository;
+    private final TableRepository tableRepository;
     private final AuthenticationManager authenticationManager;
     private final SecurityContextRepository securityContextRepository = new HttpSessionSecurityContextRepository();
 
@@ -37,19 +39,37 @@ public class SecurityUtil {
     }
 
     public UserEntity getCurrentUser() {
-        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
-        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof UserEntity user)) {
+        Long userId = getAuthenticatedUserId();
+        if (userId == null) {
             throw new BadCredentialsException("No authenticated user found");
         }
-        return userRepository.findById(user.getId())
-                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + user.getId()));
+        return userRepository.findById(userId)
+                .orElseThrow(() -> new IllegalArgumentException("User not found with id: " + userId));
     }
 
-    public void validateAccess(Long resourceOwnerId) {
-        UserEntity currentUser = getCurrentUser();
-        if (currentUser.getRole() == Role.GUEST && !currentUser.getId().equals(resourceOwnerId)) {
-            throw new AccessDeniedException("Guests can only access or modify their own data");
+    public boolean isSelf(Long userId) {
+        Long currentUserId = getAuthenticatedUserId();
+        return currentUserId != null && currentUserId.equals(userId);
+    }
+
+    public boolean isOrderOwner(Long orderId) {
+        Long currentUserId = getAuthenticatedUserId();
+        if (currentUserId == null || orderId == null) {
+            return false;
         }
+        return orderRepository.findById(orderId)
+                .map(order -> order.getUser().getId().equals(currentUserId))
+                .orElse(false);
+    }
+
+    public boolean isTableOwner(Long tableId) {
+        Long currentUserId = getAuthenticatedUserId();
+        if (currentUserId == null || tableId == null) {
+            return false;
+        }
+        return tableRepository.findById(tableId)
+                .map(table -> table.getUser() != null && table.getUser().getId().equals(currentUserId))
+                .orElse(false);
     }
 
     public void persistCurrentContext(HttpServletRequest request, HttpServletResponse response) {
@@ -61,5 +81,13 @@ public class SecurityUtil {
         if (session != null) {
             session.invalidate();
         }
+    }
+
+    private Long getAuthenticatedUserId() {
+        Authentication auth = SecurityContextHolder.getContext().getAuthentication();
+        if (auth == null || !auth.isAuthenticated() || !(auth.getPrincipal() instanceof UserEntity user)) {
+            return null;
+        }
+        return user.getId();
     }
 }

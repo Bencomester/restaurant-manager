@@ -10,6 +10,7 @@ import hu.unideb.inf.restaurant_manager.service.dto.UserDto;
 import hu.unideb.inf.restaurant_manager.service.dto.UserSaveDto;
 import hu.unideb.inf.restaurant_manager.service.mapper.UserMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -49,8 +50,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN') or @securityUtil.isSelf(#id)")
     public UserDto findById(Long id) {
-        securityUtil.validateAccess(id);
         return userMapper.toDto(getUserOrThrow(id));
     }
 
@@ -71,8 +72,8 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN') or @securityUtil.isSelf(#id)")
     public UserDto update(Long id, UserSaveDto saveDto) {
-        securityUtil.validateAccess(id);
         UserEntity entity = getUserOrThrow(id);
         if (userRepository.existsByUsername(saveDto.getUsername()) && !entity.getUsername().equals(saveDto.getUsername())) {
             throw new IllegalArgumentException("Username already exists");

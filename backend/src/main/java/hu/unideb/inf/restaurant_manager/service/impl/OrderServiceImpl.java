@@ -1,6 +1,5 @@
 package hu.unideb.inf.restaurant_manager.service.impl;
 
-import hu.unideb.inf.restaurant_manager.config.SecurityUtil;
 import hu.unideb.inf.restaurant_manager.data.entity.*;
 import hu.unideb.inf.restaurant_manager.data.enums.OrderStatus;
 import hu.unideb.inf.restaurant_manager.data.repository.MenuRepository;
@@ -11,6 +10,7 @@ import hu.unideb.inf.restaurant_manager.service.dto.OrderCreateDto;
 import hu.unideb.inf.restaurant_manager.service.dto.OrderDto;
 import hu.unideb.inf.restaurant_manager.service.mapper.OrderMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -24,7 +24,6 @@ public class OrderServiceImpl implements OrderService {
     private final UserRepository userRepository;
     private final MenuRepository menuRepository;
     private final OrderMapper orderMapper;
-    private final SecurityUtil securityUtil;
 
     @Override
     @Transactional(readOnly = true)
@@ -34,24 +33,23 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('WAITER', 'COOK', 'ADMIN') or @securityUtil.isOrderOwner(#id)")
     public OrderDto findById(Long id) {
-        OrderEntity order = getOrderOrThrow(id);
-        securityUtil.validateAccess(order.getUser().getId());
-        return orderMapper.toDto(order);
+        return orderMapper.toDto(getOrderOrThrow(id));
     }
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('WAITER', 'COOK', 'ADMIN') or @securityUtil.isSelf(#userId)")
     public List<OrderDto> findByUserId(Long userId) {
-        securityUtil.validateAccess(userId);
         getUserOrThrow(userId);
-        return orderRepository.findAllByUser_idOrderByCreatedAtDesc(userId).stream().map(orderMapper::toDto).toList();
+        return orderMapper.toDto(orderRepository.findAllByUser_idOrderByCreatedAtDesc(userId));
     }
 
     @Override
     @Transactional
+    @PreAuthorize("hasAnyRole('WAITER', 'ADMIN') or @securityUtil.isSelf(#createDto.userId)")
     public OrderDto createOrder(OrderCreateDto createDto) {
-        securityUtil.validateAccess(createDto.getUserId());
         UserEntity user = getUserOrThrow(createDto.getUserId());
 
         if (user.getTable() == null) {
@@ -74,9 +72,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAnyRole('WAITER', 'ADMIN') or @securityUtil.isOrderOwner(#id)")
     public OrderDto updateOrder(Long id, OrderCreateDto updateDto) {
         OrderEntity order = getOrderOrThrow(id);
-        securityUtil.validateAccess(order.getUser().getId());
         order.setNote(updateDto.getNote());
 
         List<OrderItemEntity> updatedItems = updateDto.getItems().stream()
@@ -117,9 +115,9 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAnyRole('WAITER', 'ADMIN') or @securityUtil.isOrderOwner(#id)")
     public void deleteById(Long id) {
         OrderEntity order = getOrderOrThrow(id);
-        securityUtil.validateAccess(order.getUser().getId());
         orderRepository.delete(order);
     }
 
