@@ -1,8 +1,10 @@
 package hu.unideb.inf.restaurant_manager.controller;
 
 import hu.unideb.inf.restaurant_manager.config.SecurityUtil;
+import hu.unideb.inf.restaurant_manager.data.enums.Role;
 import hu.unideb.inf.restaurant_manager.service.UserService;
 import hu.unideb.inf.restaurant_manager.service.dto.LoginDto;
+import hu.unideb.inf.restaurant_manager.service.dto.UserAdminUpdateDto;
 import hu.unideb.inf.restaurant_manager.service.dto.UserDto;
 import hu.unideb.inf.restaurant_manager.service.dto.UserSaveDto;
 import jakarta.servlet.http.HttpServletRequest;
@@ -57,6 +59,16 @@ public class UserController {
     @PutMapping("/{id}")
     public UserDto updateUser(@PathVariable Long id, @Valid @RequestBody UserSaveDto saveDto) {
         return userService.update(id, saveDto);
+    }
+
+    @PutMapping("/{id}/admin")
+    public UserDto adminUpdateUser(@PathVariable Long id, @Valid @RequestBody UserAdminUpdateDto updateDto) {
+        return userService.adminUpdate(id, updateDto);
+    }
+
+    @PatchMapping("/{id}/role")
+    public UserDto updateUserRole(@PathVariable Long id, @RequestParam Role role) {
+        return userService.updateRole(id, role);
     }
 
     @DeleteMapping("/{id}")

@@ -61,6 +61,8 @@ public class SecurityConfig {
                         .requestMatchers("/api/table/**").hasRole(admin)
 
                         .requestMatchers(HttpMethod.GET, "/api/user/all").hasRole(admin)
+                        .requestMatchers(HttpMethod.PUT, "/api/user/*/admin").hasRole(admin)
+                        .requestMatchers(HttpMethod.PATCH, "/api/user/*/role").hasRole(admin)
                         .requestMatchers(HttpMethod.DELETE, "/api/user/*").hasRole(admin)
                         .requestMatchers("/api/user/**").hasAnyRole(guest, waiter, cook, admin)
                         .anyRequest().authenticated()

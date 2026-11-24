@@ -49,7 +49,6 @@ class OrderControllerIntegrationTests {
         mockMvc.perform(get("/api/order/" + janosOrderId).with(httpBasic("janos", "password")))
                 .andExpect(status().isOk());
 
-        // Verifies @PreAuthorize("#userId") on findByUserId
         mockMvc.perform(get("/api/order/user/1").with(httpBasic("janos", "password")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data").isArray());
@@ -84,7 +83,6 @@ class OrderControllerIntegrationTests {
                 }
                 """;
 
-        // Waiter (user 2) selects Table 2 before placing an order for themselves
         mockMvc.perform(post("/api/table/2/select").with(httpBasic("pincer1", "password")))
                 .andExpect(status().isOk());
 
@@ -98,7 +96,6 @@ class OrderControllerIntegrationTests {
 
         Integer otherOrderId = JsonPath.read(waiterOrderResult.getResponse().getContentAsString(), "$.data.id");
 
-        // BOLA checks: GUEST blocked from user 2's orders on all endpoints -> 403
         mockMvc.perform(post("/api/order")
                         .with(httpBasic("janos", "password"))
                         .contentType(MediaType.APPLICATION_JSON)

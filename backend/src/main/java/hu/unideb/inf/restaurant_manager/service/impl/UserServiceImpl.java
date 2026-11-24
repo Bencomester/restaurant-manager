@@ -6,6 +6,7 @@ import hu.unideb.inf.restaurant_manager.data.enums.Role;
 import hu.unideb.inf.restaurant_manager.data.repository.UserRepository;
 import hu.unideb.inf.restaurant_manager.service.UserService;
 import hu.unideb.inf.restaurant_manager.service.dto.LoginDto;
+import hu.unideb.inf.restaurant_manager.service.dto.UserAdminUpdateDto;
 import hu.unideb.inf.restaurant_manager.service.dto.UserDto;
 import hu.unideb.inf.restaurant_manager.service.dto.UserSaveDto;
 import hu.unideb.inf.restaurant_manager.service.mapper.UserMapper;
@@ -41,6 +42,7 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasRole('ADMIN')")
     public List<UserDto> findAll() {
         return userRepository.findAll().stream()
                 .map(userMapper::toDto)
@@ -75,12 +77,8 @@ public class UserServiceImpl implements UserService {
     @PreAuthorize("hasRole('ADMIN') or @securityUtil.isSelf(#id)")
     public UserDto update(Long id, UserSaveDto saveDto) {
         UserEntity entity = getUserOrThrow(id);
-        if (!entity.getUsername().equals(saveDto.getUsername()) && userRepository.existsByUsername(saveDto.getUsername())) {
-            throw new IllegalArgumentException("Username already exists");
-        }
-        if (!entity.getEmail().equals(saveDto.getEmail()) && userRepository.existsByEmail(saveDto.getEmail())) {
-            throw new IllegalArgumentException("Email already exists");
-        }
+        validateUniqueCredentials(entity, saveDto.getUsername(), saveDto.getEmail());
+
         entity.setUsername(saveDto.getUsername());
         entity.setEmail(saveDto.getEmail());
         entity.setPhone(saveDto.getPhone());
@@ -91,9 +89,62 @@ public class UserServiceImpl implements UserService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserDto adminUpdate(Long id, UserAdminUpdateDto updateDto) {
+        UserEntity entity = getUserOrThrow(id);
+        validateUniqueCredentials(entity, updateDto.getUsername(), updateDto.getEmail());
+        ensureNotRemovingLastAdmin(entity, updateDto.getRole());
+
+        userMapper.updateEntityFromAdminDto(updateDto, entity);
+
+        if (updateDto.getPassword() != null) {
+            if (updateDto.getPassword().isBlank()) {
+                throw new IllegalArgumentException("Password cannot be blank");
+            }
+            entity.setPassword(passwordEncoder.encode(updateDto.getPassword()));
+        }
+
+        return userMapper.toDto(userRepository.save(entity));
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
+    public UserDto updateRole(Long id, Role role) {
+        if (role == null) {
+            throw new IllegalArgumentException("Role is required");
+        }
+        UserEntity entity = getUserOrThrow(id);
+        ensureNotRemovingLastAdmin(entity, role);
+
+        entity.setRole(role);
+        return userMapper.toDto(userRepository.save(entity));
+    }
+
+    @Override
+    @Transactional
+    @PreAuthorize("hasRole('ADMIN')")
     public void deleteById(Long id) {
         UserEntity entity = getUserOrThrow(id);
+        if (entity.getRole() == Role.ADMIN && userRepository.countByRole(Role.ADMIN) <= 1) {
+            throw new IllegalArgumentException("Cannot delete the last admin user");
+        }
         userRepository.delete(entity);
+    }
+
+    private void validateUniqueCredentials(UserEntity entity, String newUsername, String newEmail) {
+        if (!entity.getUsername().equals(newUsername) && userRepository.existsByUsername(newUsername)) {
+            throw new IllegalArgumentException("Username already exists: " + newUsername);
+        }
+        if (!entity.getEmail().equals(newEmail) && userRepository.existsByEmail(newEmail)) {
+            throw new IllegalArgumentException("Email already exists: " + newEmail);
+        }
+    }
+
+    private void ensureNotRemovingLastAdmin(UserEntity entity, Role newRole) {
+        if (entity.getRole() == Role.ADMIN && newRole != Role.ADMIN && userRepository.countByRole(Role.ADMIN) <= 1) {
+            throw new IllegalArgumentException("Cannot demote the last admin user");
+        }
     }
 
     private UserEntity getUserOrThrow(Long id) {

@@ -112,7 +112,6 @@ class UserControllerIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.name").value("Kovács János Frissítve"));
 
-        // Verify login works with the newly updated password
         mockMvc.perform(get("/api/user/1").with(httpBasic("janos", "password123")))
                 .andExpect(status().isOk());
     }
@@ -168,5 +167,137 @@ class UserControllerIntegrationTests {
                                 }
                                 """))
                 .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void adminCanUpdateUserDataAndRoleWithOptionalPassword() throws Exception {
+        mockMvc.perform(put("/api/user/1/admin")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "janos_uj",
+                                  "name": "Kovács János Pincér",
+                                  "email": "janos.uj@example.com",
+                                  "phone": "+36301112233",
+                                  "role": "WAITER"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.username").value("janos_uj"))
+                .andExpect(jsonPath("$.data.name").value("Kovács János Pincér"))
+                .andExpect(jsonPath("$.data.role").value("WAITER"));
+
+        mockMvc.perform(get("/api/user/me").with(httpBasic("janos_uj", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.role").value("WAITER"));
+
+        mockMvc.perform(put("/api/user/1/admin")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "janos_uj",
+                                  "name": "Kovács János Pincér",
+                                  "email": "janos.uj@example.com",
+                                  "password": "newpassword123",
+                                  "role": "COOK"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.role").value("COOK"));
+
+        mockMvc.perform(get("/api/user/me").with(httpBasic("janos_uj", "newpassword123")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/api/user/1/role")
+                        .param("role", "GUEST")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.role").value("GUEST"));
+    }
+
+    @Test
+    void nonAdminCannotUseAdminUserUpdateEndpointsAndLastAdminIsProtected() throws Exception {
+        String updateJson = """
+                {
+                  "username": "janos",
+                  "name": "Kovács János",
+                  "email": "janos@example.com",
+                  "role": "ADMIN"
+                }
+                """;
+
+        mockMvc.perform(put("/api/user/1/admin")
+                        .with(httpBasic("janos", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(updateJson))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/user/1/role")
+                        .param("role", "ADMIN")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/user/4/role")
+                        .param("role", "GUEST")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/user/1/admin")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "pincer1",
+                                  "name": "Kovács János",
+                                  "email": "janos@example.com",
+                                  "role": "GUEST"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        // Admin cannot demote or delete the last admin via PUT /admin or DELETE -> 400
+        mockMvc.perform(put("/api/user/4/admin")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                              {
+                                "username": "admin",
+                                "name": "Adminisztrátor",
+                                "email": "admin@restaurant.hu",
+                                "role": "GUEST"
+                              }
+                              """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(delete("/api/user/4").with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+
+        // Blank (whitespace-only) password rejected -> 400
+        mockMvc.perform(put("/api/user/1/admin")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                              {
+                                "username": "janos",
+                                "name": "Kovács János",
+                                "email": "janos@example.com",
+                                "password": "        ",
+                                "role": "GUEST"
+                              }
+                              """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch("/api/user/1/role")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_REQUEST"));
+
+        mockMvc.perform(patch("/api/user/1/role")
+                        .param("role", "SUPERADMIN")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_REQUEST"));
     }
 }
