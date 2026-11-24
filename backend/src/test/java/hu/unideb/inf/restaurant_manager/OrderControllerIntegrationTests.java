@@ -1,46 +1,32 @@
 package hu.unideb.inf.restaurant_manager;
 
-import org.junit.jupiter.api.BeforeEach;
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.WebApplicationContext;
-
-import com.jayway.jsonpath.JsonPath;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @Transactional
 class OrderControllerIntegrationTests {
 
     @Autowired
-    private WebApplicationContext context;
-
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders
-                .webAppContextSetup(context)
-                .apply(springSecurity())
-                .build();
-    }
 
     @Test
     void guestCanCreateViewUpdateAndDeleteOwnOrder() throws Exception {
         String createOrderJson = """
                 {
                   "userId": 1,
-                  "tableId": 1,
                   "note": "Kérjük csípős szósz nélkül",
                   "items": [
                     { "menuId": 1, "amount": 2 },
@@ -63,8 +49,10 @@ class OrderControllerIntegrationTests {
         mockMvc.perform(get("/api/order/" + janosOrderId).with(httpBasic("janos", "password")))
                 .andExpect(status().isOk());
 
+        // Verifies @PreAuthorize("#userId") on findByUserId
         mockMvc.perform(get("/api/order/user/1").with(httpBasic("janos", "password")))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray());
 
         String updateOwnOrderJson = """
                 {
@@ -78,6 +66,7 @@ class OrderControllerIntegrationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateOwnOrderJson))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tableNumber").value(1))
                 .andExpect(jsonPath("$.data.totalPrice").value(1800))
                 .andExpect(jsonPath("$.data.note").value("Módosított megjegyzés"));
 
@@ -95,15 +84,21 @@ class OrderControllerIntegrationTests {
                 }
                 """;
 
+        // Waiter (user 2) selects Table 2 before placing an order for themselves
+        mockMvc.perform(post("/api/table/2/select").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk());
+
         MvcResult waiterOrderResult = mockMvc.perform(post("/api/order")
                         .with(httpBasic("pincer1", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(otherUserOrderJson))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tableNumber").value(2))
                 .andReturn();
 
         Integer otherOrderId = JsonPath.read(waiterOrderResult.getResponse().getContentAsString(), "$.data.id");
 
+        // BOLA checks: GUEST blocked from user 2's orders on all endpoints -> 403
         mockMvc.perform(post("/api/order")
                         .with(httpBasic("janos", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -126,6 +121,7 @@ class OrderControllerIntegrationTests {
                         .with(httpBasic("janos", "password")))
                 .andExpect(status().isForbidden());
     }
+
     @Test
     void staffOperationsAndInactiveMenuValidationShouldWork() throws Exception {
         mockMvc.perform(get("/api/order/all").with(httpBasic("szakacs1", "password")))

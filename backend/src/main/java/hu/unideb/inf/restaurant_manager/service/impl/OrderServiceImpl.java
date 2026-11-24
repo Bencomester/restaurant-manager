@@ -1,17 +1,16 @@
 package hu.unideb.inf.restaurant_manager.service.impl;
 
-import hu.unideb.inf.restaurant_manager.config.SecurityUtil;
 import hu.unideb.inf.restaurant_manager.data.entity.*;
 import hu.unideb.inf.restaurant_manager.data.enums.OrderStatus;
 import hu.unideb.inf.restaurant_manager.data.repository.MenuRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.OrderRepository;
-import hu.unideb.inf.restaurant_manager.data.repository.TableRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.UserRepository;
 import hu.unideb.inf.restaurant_manager.service.OrderService;
 import hu.unideb.inf.restaurant_manager.service.dto.OrderCreateDto;
 import hu.unideb.inf.restaurant_manager.service.dto.OrderDto;
 import hu.unideb.inf.restaurant_manager.service.mapper.OrderMapper;
 import lombok.RequiredArgsConstructor;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -23,10 +22,8 @@ public class OrderServiceImpl implements OrderService {
 
     private final OrderRepository orderRepository;
     private final UserRepository userRepository;
-    private final TableRepository tableRepository;
     private final MenuRepository menuRepository;
     private final OrderMapper orderMapper;
-    private final SecurityUtil securityUtil;
 
     @Override
     @Transactional(readOnly = true)
@@ -36,34 +33,34 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('WAITER', 'COOK', 'ADMIN') or @securityUtil.isOrderOwner(#id)")
     public OrderDto findById(Long id) {
-        OrderEntity order = getOrderOrThrow(id);
-        securityUtil.validateAccess(order.getUser().getId());
-        return orderMapper.toDto(order);
+        return orderMapper.toDto(getOrderOrThrow(id));
     }
 
     @Override
     @Transactional(readOnly = true)
+    @PreAuthorize("hasAnyRole('WAITER', 'COOK', 'ADMIN') or @securityUtil.isSelf(#userId)")
     public List<OrderDto> findByUserId(Long userId) {
-        securityUtil.validateAccess(userId);
         getUserOrThrow(userId);
-        return orderRepository.findAllByUser_idOrderByCreatedAtDesc(userId).stream().map(orderMapper::toDto).toList();
+        return orderMapper.toDto(orderRepository.findAllByUser_idOrderByCreatedAtDesc(userId));
     }
 
     @Override
     @Transactional
+    @PreAuthorize("hasAnyRole('WAITER', 'ADMIN') or @securityUtil.isSelf(#createDto.userId)")
     public OrderDto createOrder(OrderCreateDto createDto) {
-        securityUtil.validateAccess(createDto.getUserId());
         UserEntity user = getUserOrThrow(createDto.getUserId());
+
+        if (user.getTable() == null) {
+            throw new IllegalArgumentException("User must select a table before placing an order");
+        }
 
         OrderEntity order = new OrderEntity();
         order.setUser(user);
+        order.setTable(user.getTable());
         order.setNote(createDto.getNote());
         order.setStatus(OrderStatus.PENDING);
-
-        if (createDto.getTableId() != null) {
-            order.setTable(getTableOrThrow(createDto.getTableId()));
-        }
 
         List<OrderItemEntity> orderItems = createDto.getItems().stream()
                 .map(itemDto -> buildOrderItem(order, itemDto))
@@ -75,11 +72,10 @@ public class OrderServiceImpl implements OrderService {
 
     @Override
     @Transactional
+    @PreAuthorize("hasAnyRole('WAITER', 'ADMIN') or @securityUtil.isOrderOwner(#id)")
     public OrderDto updateOrder(Long id, OrderCreateDto updateDto) {
         OrderEntity order = getOrderOrThrow(id);
-        securityUtil.validateAccess(order.getUser().getId());
         order.setNote(updateDto.getNote());
-        order.setTable(updateDto.getTableId() != null ? getTableOrThrow(updateDto.getTableId()) : null);
 
         List<OrderItemEntity> updatedItems = updateDto.getItems().stream()
                 .map(itemDto -> buildOrderItem(order, itemDto))
@@ -108,15 +104,32 @@ public class OrderServiceImpl implements OrderService {
     public OrderDto updateStatus(Long id, OrderStatus status) {
         OrderEntity order = getOrderOrThrow(id);
         order.setStatus(status);
-        return orderMapper.toDto(orderRepository.save(order));
+        OrderEntity savedOrder = orderRepository.saveAndFlush(order);
+
+        if (status == OrderStatus.COMPLETED && savedOrder.getTable() != null) {
+            releaseTableIfNoActiveOrders(savedOrder.getTable());
+        }
+
+        return orderMapper.toDto(savedOrder);
     }
 
     @Override
     @Transactional
+    @PreAuthorize("hasAnyRole('WAITER', 'ADMIN') or @securityUtil.isOrderOwner(#id)")
     public void deleteById(Long id) {
         OrderEntity order = getOrderOrThrow(id);
-        securityUtil.validateAccess(order.getUser().getId());
         orderRepository.delete(order);
+    }
+
+    private void releaseTableIfNoActiveOrders(TableEntity table) {
+        if (!orderRepository.existsByTable_IdAndStatusIn(table.getId(), OrderStatus.activeStatuses())) {
+            UserEntity seatedUser = table.getUser();
+            if (seatedUser != null) {
+                seatedUser.setTable(null);
+                userRepository.saveAndFlush(seatedUser);
+            }
+            table.setUser(null);
+        }
     }
 
     private OrderEntity getOrderOrThrow(Long id) {
@@ -132,10 +145,5 @@ public class OrderServiceImpl implements OrderService {
     private MenuEntity getMenuOrThrow(Long id) {
         return menuRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Menu item not found with id: " + id));
-    }
-
-    private TableEntity getTableOrThrow(Long id) {
-        return tableRepository.findById(id)
-                .orElseThrow(() -> new IllegalArgumentException("Table not found with id: " + id));
     }
 }

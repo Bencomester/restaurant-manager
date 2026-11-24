@@ -37,12 +37,16 @@ public class UserEntity implements UserDetails {
 
     private String phone;
 
-    @Column(name="pass", nullable = false)
+    @Column(name = "pass", nullable = false)
     private String password;
 
     @Enumerated(EnumType.STRING)
     @Column(nullable = false)
     private Role role = Role.GUEST;
+
+    @OneToOne(fetch = FetchType.EAGER)
+    @JoinColumn(name = "table_id", unique = true)
+    private TableEntity table;
 
     @OneToMany(mappedBy = "user", cascade = CascadeType.ALL)
     private List<OrderEntity> orders = new ArrayList<>();

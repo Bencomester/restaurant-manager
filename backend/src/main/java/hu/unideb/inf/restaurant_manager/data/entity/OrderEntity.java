@@ -21,7 +21,7 @@ public class OrderEntity {
     private Long id;
 
     @ManyToOne(fetch = FetchType.EAGER)
-    @JoinColumn(name = "table_id")
+    @JoinColumn(name = "table_id", nullable = false)
     private TableEntity table;
 
     @Enumerated(EnumType.STRING)

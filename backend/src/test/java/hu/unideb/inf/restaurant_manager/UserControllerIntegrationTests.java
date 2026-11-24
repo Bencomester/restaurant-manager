@@ -1,38 +1,26 @@
 package hu.unideb.inf.restaurant_manager;
 
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.mock.web.MockHttpSession;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
-import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.context.WebApplicationContext;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
-import static org.springframework.security.test.web.servlet.setup.SecurityMockMvcConfigurers.springSecurity;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
 
 @SpringBootTest
+@AutoConfigureMockMvc
 @Transactional
 class UserControllerIntegrationTests {
 
     @Autowired
-    private WebApplicationContext context;
-
     private MockMvc mockMvc;
-
-    @BeforeEach
-    void setUp() {
-        mockMvc = MockMvcBuilders
-                .webAppContextSetup(context)
-                .apply(springSecurity())
-                .build();
-    }
 
     @Test
     void loginSessionAndLogoutShouldWork() throws Exception {
@@ -158,5 +146,27 @@ class UserControllerIntegrationTests {
 
         mockMvc.perform(delete("/api/user/3").with(httpBasic("admin", "password")))
                 .andExpect(status().isOk());
+    }
+
+    @Test
+    void staffShouldOnlyAccessAndUpdateOwnProfile() throws Exception {
+        mockMvc.perform(get("/api/user/2").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/user/4").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/user/4")
+                        .with(httpBasic("szakacs1", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "admin",
+                                  "name": "Hacked",
+                                  "email": "admin@restaurant.hu",
+                                  "password": "password123"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
     }
 }
