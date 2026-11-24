@@ -1,6 +1,7 @@
 # Custom Environment Variables
 .env
 .env.*
+skills/*
 
 HELP.md
 target/
