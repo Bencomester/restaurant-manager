@@ -70,6 +70,19 @@ class MenuControllerIntegrationTests {
         mockMvc.perform(delete("/api/menu/2")
                         .with(httpBasic("admin", "password")))
                 .andExpect(status().isOk());
+
+        mockMvc.perform(post("/api/menu/category")
+                        .with(httpBasic("janos", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Tiltott\"}"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(post("/api/menu/category")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Előételek\"}"))
+                .andExpect(status().isConflict())
+                .andExpect(jsonPath("$.error.code").value("DATA_CONFLICT"));
     }
 
     @Test

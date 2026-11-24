@@ -27,7 +27,6 @@ class OrderControllerIntegrationTests {
         String createOrderJson = """
                 {
                   "userId": 1,
-                  "tableId": 1,
                   "note": "Kérjük csípős szósz nélkül",
                   "items": [
                     { "menuId": 1, "amount": 2 },
@@ -50,8 +49,10 @@ class OrderControllerIntegrationTests {
         mockMvc.perform(get("/api/order/" + janosOrderId).with(httpBasic("janos", "password")))
                 .andExpect(status().isOk());
 
+        // Verifies @PreAuthorize("#userId") on findByUserId
         mockMvc.perform(get("/api/order/user/1").with(httpBasic("janos", "password")))
-                .andExpect(status().isOk());
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data").isArray());
 
         String updateOwnOrderJson = """
                 {
@@ -65,6 +66,7 @@ class OrderControllerIntegrationTests {
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(updateOwnOrderJson))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tableNumber").value(1))
                 .andExpect(jsonPath("$.data.totalPrice").value(1800))
                 .andExpect(jsonPath("$.data.note").value("Módosított megjegyzés"));
 
@@ -82,15 +84,21 @@ class OrderControllerIntegrationTests {
                 }
                 """;
 
+        // Waiter (user 2) selects Table 2 before placing an order for themselves
+        mockMvc.perform(post("/api/table/2/select").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk());
+
         MvcResult waiterOrderResult = mockMvc.perform(post("/api/order")
                         .with(httpBasic("pincer1", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(otherUserOrderJson))
                 .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.tableNumber").value(2))
                 .andReturn();
 
         Integer otherOrderId = JsonPath.read(waiterOrderResult.getResponse().getContentAsString(), "$.data.id");
 
+        // BOLA checks: GUEST blocked from user 2's orders on all endpoints -> 403
         mockMvc.perform(post("/api/order")
                         .with(httpBasic("janos", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -113,6 +121,7 @@ class OrderControllerIntegrationTests {
                         .with(httpBasic("janos", "password")))
                 .andExpect(status().isForbidden());
     }
+
     @Test
     void staffOperationsAndInactiveMenuValidationShouldWork() throws Exception {
         mockMvc.perform(get("/api/order/all").with(httpBasic("szakacs1", "password")))

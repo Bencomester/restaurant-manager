@@ -147,4 +147,26 @@ class UserControllerIntegrationTests {
         mockMvc.perform(delete("/api/user/3").with(httpBasic("admin", "password")))
                 .andExpect(status().isOk());
     }
+
+    @Test
+    void staffShouldOnlyAccessAndUpdateOwnProfile() throws Exception {
+        mockMvc.perform(get("/api/user/2").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/user/4").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(put("/api/user/4")
+                        .with(httpBasic("szakacs1", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "admin",
+                                  "name": "Hacked",
+                                  "email": "admin@restaurant.hu",
+                                  "password": "password123"
+                                }
+                                """))
+                .andExpect(status().isForbidden());
+    }
 }
