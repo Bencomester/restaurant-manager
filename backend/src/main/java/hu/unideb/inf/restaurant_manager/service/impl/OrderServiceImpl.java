@@ -14,8 +14,8 @@ import hu.unideb.inf.restaurant_manager.service.mapper.OrderMapper;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -46,23 +46,29 @@ public class OrderServiceImpl implements OrderService {
     @Transactional(readOnly = true)
     public List<OrderDto> findByUserId(Long userId) {
         securityUtil.validateAccess(userId);
-        getOrderOrThrow(userId);
-        return orderRepository.findAllByUser_idOrderByCreatedAtDesc(userId).stream().map(orderMapper::toDto).collect(Collectors.toList());
+        getUserOrThrow(userId);
+        return orderRepository.findAllByUser_idOrderByCreatedAtDesc(userId).stream().map(orderMapper::toDto).toList();
     }
 
     @Override
     @Transactional
     public OrderDto createOrder(OrderCreateDto createDto) {
         securityUtil.validateAccess(createDto.getUserId());
-        UserEntity userId = getUserOrThrow(createDto.getUserId());
+        UserEntity user = getUserOrThrow(createDto.getUserId());
+
         OrderEntity order = new OrderEntity();
-        order.setUser(userId);
+        order.setUser(user);
         order.setNote(createDto.getNote());
         order.setStatus(OrderStatus.PENDING);
+
         if (createDto.getTableId() != null) {
             order.setTable(getTableOrThrow(createDto.getTableId()));
         }
-        List<OrderItemEntity> orderItems = createDto.getItems().stream().map(item -> buildOrderItem(order, item)).toList();
+
+        List<OrderItemEntity> orderItems = createDto.getItems().stream()
+                .map(itemDto -> buildOrderItem(order, itemDto))
+                .toList();
+
         order.getItems().addAll(orderItems);
         return orderMapper.toDto(orderRepository.save(order));
     }
@@ -73,21 +79,21 @@ public class OrderServiceImpl implements OrderService {
         OrderEntity order = getOrderOrThrow(id);
         securityUtil.validateAccess(order.getUser().getId());
         order.setNote(updateDto.getNote());
-        if (updateDto.getTableId() != null) {order.setTable(getTableOrThrow(updateDto.getTableId()));}
-        else order.setTable(null);
-        order.getItems().clear();
-        List<OrderItemEntity> newItems = updateDto.getItems().stream()
+        order.setTable(updateDto.getTableId() != null ? getTableOrThrow(updateDto.getTableId()) : null);
+
+        List<OrderItemEntity> updatedItems = updateDto.getItems().stream()
                 .map(itemDto -> buildOrderItem(order, itemDto))
                 .toList();
-        order.getItems().addAll(newItems);
+
+        order.getItems().clear();
+        order.getItems().addAll(updatedItems);
         return orderMapper.toDto(orderRepository.save(order));
     }
 
     private OrderItemEntity buildOrderItem(OrderEntity order, OrderCreateDto.OrderItemDto itemDto) {
         MenuEntity menu = getMenuOrThrow(itemDto.getMenuId());
-        if (!Boolean.TRUE.equals(menu.getActive()))
-        {
-            throw new IllegalArgumentException("It is not active");
+        if (!Boolean.TRUE.equals(menu.getActive())) {
+            throw new IllegalArgumentException("Menu item is currently inactive: " + menu.getName());
         }
         OrderItemEntity orderItem = new OrderItemEntity();
         orderItem.setOrder(order);

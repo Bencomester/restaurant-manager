@@ -14,8 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -35,14 +35,16 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional(readOnly = true)
     public UserDto getCurrentUser() {
-        UserEntity user = securityUtil.getCurrentUser();
-        return userMapper.toDto(user);
+        return userMapper.toDto(securityUtil.getCurrentUser());
     }
 
     @Override
     @Transactional(readOnly = true)
     public List<UserDto> findAll() {
-        return userRepository.findAll().stream().map(userMapper::toDto).collect(Collectors.toList());
+        return userRepository.findAll().stream()
+                .map(userMapper::toDto)
+                .sorted(Comparator.comparingLong(UserDto::getId))
+                .toList();
     }
 
     @Override
@@ -55,8 +57,11 @@ public class UserServiceImpl implements UserService {
     @Override
     @Transactional
     public UserDto register(UserSaveDto saveDto) {
-        if (userRepository.existsByUsername(saveDto.getUsername()) || userRepository.existsByEmail(saveDto.getEmail())) {
-            throw new IllegalArgumentException("Username or Email already exists");
+        if (userRepository.existsByUsername(saveDto.getUsername())) {
+            throw new IllegalArgumentException("Username already exists: " + saveDto.getUsername());
+        }
+        if (userRepository.existsByEmail(saveDto.getEmail())) {
+            throw new IllegalArgumentException("Email already exists: " + saveDto.getEmail());
         }
         UserEntity entity = userMapper.toEntity(saveDto);
         entity.setPassword(passwordEncoder.encode(saveDto.getPassword()));
@@ -69,18 +74,17 @@ public class UserServiceImpl implements UserService {
     public UserDto update(Long id, UserSaveDto saveDto) {
         securityUtil.validateAccess(id);
         UserEntity entity = getUserOrThrow(id);
-        if (!entity.getUsername().equals(saveDto.getUsername()) && userRepository.existsByUsername(saveDto.getUsername()))
-        {
-           throw new IllegalArgumentException("Username already exists");
+        if (userRepository.existsByUsername(saveDto.getUsername()) && !entity.getUsername().equals(saveDto.getUsername())) {
+            throw new IllegalArgumentException("Username already exists");
         }
         if (userRepository.existsByEmail(saveDto.getEmail()) && !entity.getEmail().equals(saveDto.getEmail())) {
             throw new IllegalArgumentException("Email already exists");
         }
         entity.setUsername(saveDto.getUsername());
         entity.setEmail(saveDto.getEmail());
-        entity.setPassword(passwordEncoder.encode(saveDto.getPassword()));
         entity.setPhone(saveDto.getPhone());
         entity.setName(saveDto.getName());
+        entity.setPassword(passwordEncoder.encode(saveDto.getPassword()));
         return userMapper.toDto(userRepository.save(entity));
     }
 
