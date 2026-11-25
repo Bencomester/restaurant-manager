@@ -94,4 +94,24 @@ class OrderControllerWebMvcTests {
 
         verify(orderService, never()).findKitchenOrders();
     }
+
+    @Test
+    @WithMockUser(roles = "WAITER")
+    void malformedJsonShouldReturn400InvalidRequest() throws Exception {
+        mockMvc.perform(post("/api/order")
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{invalid-json"))
+                .andExpect(status().isBadRequest())
+                .andExpect(jsonPath("$.error.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    @WithMockUser(roles = "ADMIN")
+    void unexpectedExceptionShouldReturn500InternalServerError() throws Exception {
+        when(orderService.findAll()).thenThrow(new RuntimeException("Unexpected failure"));
+
+        mockMvc.perform(get("/api/order/all"))
+                .andExpect(status().isInternalServerError())
+                .andExpect(jsonPath("$.error.code").value("INTERNAL_SERVER_ERROR"));
+    }
 }

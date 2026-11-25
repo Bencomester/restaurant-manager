@@ -10,6 +10,7 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.*;
@@ -38,6 +39,7 @@ class UserControllerIntegrationTests {
 
         MockHttpSession session = (MockHttpSession) loginResult.getRequest().getSession(false);
 
+        assertNotNull(session);
         mockMvc.perform(get("/api/user/me").session(session))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.username").value("janos"));
@@ -257,7 +259,6 @@ class UserControllerIntegrationTests {
                                 """))
                 .andExpect(status().isBadRequest());
 
-        // Admin cannot demote or delete the last admin via PUT /admin or DELETE -> 400
         mockMvc.perform(put("/api/user/4/admin")
                         .with(httpBasic("admin", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -274,7 +275,6 @@ class UserControllerIntegrationTests {
         mockMvc.perform(delete("/api/user/4").with(httpBasic("admin", "password")))
                 .andExpect(status().isBadRequest());
 
-        // Blank (whitespace-only) password rejected -> 400
         mockMvc.perform(put("/api/user/1/admin")
                         .with(httpBasic("admin", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
@@ -299,5 +299,56 @@ class UserControllerIntegrationTests {
                         .with(httpBasic("admin", "password")))
                 .andExpect(status().isBadRequest())
                 .andExpect(jsonPath("$.error.code").value("INVALID_REQUEST"));
+    }
+
+    @Test
+    void adminDuplicateEmailAndMultiAdminLifecycleShouldWork() throws Exception {
+        mockMvc.perform(get("/api/user/999").with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/user/1/admin")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "janos",
+                                  "name": "Kovács János",
+                                  "email": "pincer1@restaurant.hu",
+                                  "role": "GUEST"
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/user/4/admin")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "username": "admin",
+                                  "name": "Fő Adminisztrátor",
+                                  "email": "admin@restaurant.hu",
+                                  "role": "ADMIN"
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Fő Adminisztrátor"));
+
+        mockMvc.perform(patch("/api/user/2/role")
+                        .param("role", "ADMIN")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/api/user/2/role")
+                        .param("role", "WAITER")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/api/user/2/role")
+                        .param("role", "ADMIN")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(delete("/api/user/2").with(httpBasic("admin", "password")))
+                .andExpect(status().isOk());
     }
 }
