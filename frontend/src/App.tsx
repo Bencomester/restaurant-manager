@@ -67,6 +67,10 @@ function App() {
     });
     const [notificationItem, setNotificationItem] = useState<MenuItemDto | null>(null);
 
+    useEffect(() => {
+        if (getRoute() === 'admin') return;
+        authService.getCurrentUser().then((user) => setCurrentUser(user));
+    }, []);
     const isAdmin = checkUserIsAdmin(currentUser);
 
     useEffect(() => {
@@ -198,7 +202,12 @@ function App() {
                 activePage={route === 'reservation' ? 'reservation' : route === 'cart' ? 'cart' : 'home'}
             />
             {route === 'reservation' ? (
-                <ReservationPage onNavigateHome={() => navigate('/')} />
+                <ReservationPage
+                    currentUser={currentUser}
+                    onUserUpdated={setCurrentUser}
+                    onNavigateHome={() => navigate('/')}
+                    onNavigateLogin={() => navigate('/login')}
+                />
             ) : route === 'cart' ? (
                 <CartPage
                     items={cartItems}

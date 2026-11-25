@@ -259,6 +259,75 @@
   color: #fef08a;
 }
 
+.legend-dot.mine {
+  background-color: #2563eb;
+  box-shadow: 0 0 0 3px #dbeafe;
+}
+
+.table-pin-btn.mine {
+  background: rgba(37, 99, 235, 0.95);
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  cursor: default;
+  transform: scale(1.14);
+  box-shadow: 0 0 22px rgba(37, 99, 235, 0.75), 0 6px 18px rgba(0, 0, 0, 0.55);
+  z-index: 18;
+}
+
+.extra-tables-section {
+  border-top: 1px solid #ede8df;
+  padding-top: 16px;
+}
+
+.extra-tables-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #555555;
+  margin-bottom: 12px;
+}
+
+.extra-tables-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.extra-table-btn {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 10px 16px;
+  border-radius: 10px;
+  border: 1.5px solid #4ade80;
+  background: #f0fdf4;
+  color: #166534;
+  font-size: 0.85rem;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.extra-table-btn.selected {
+  background: #c88a38;
+  border-color: #c88a38;
+  color: #ffffff;
+}
+
+.extra-table-btn.mine {
+  background: #eff6ff;
+  border-color: #2563eb;
+  color: #1d4ed8;
+  cursor: default;
+}
+
+.extra-table-btn.occupied {
+  background: #fef2f2;
+  border-color: #fca5a5;
+  color: #b91c1c;
+  cursor: not-allowed;
+  opacity: 0.75;
+}
+
 /* Mobil finomhangolás */
 @media (max-width: 600px) {
   .floorplan-3d-card {

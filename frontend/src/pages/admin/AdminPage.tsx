@@ -7,6 +7,7 @@ import { userAdminService, type AdminUserDto, type UserRole } from '../../servic
 import { UserTable } from '../../components/admin/UserTable';
 import { authService } from '../../services/authService';
 import './AdminPage.css';
+import { ApiHttpError} from "../../services/api.ts";
 
 const FALLBACK_FOOD_IMG =
     'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?auto=format&fit=crop&w=600&q=80';
@@ -52,7 +53,11 @@ export const AdminPage: React.FC = () => {
         } catch (err) {
             console.error('Hiba az adatok betöltésekor:', err);
             const msg = err instanceof Error ? err.message : '';
-            if (msg.includes('401') || msg.includes('403')) {
+            if (
+                (err instanceof ApiHttpError && (err.status === 401 || err.status === 403)) ||
+                msg.includes('401') ||
+                msg.includes('403')
+            ) {
                 await authService.logout();
                 window.location.href = '/';
                 return;

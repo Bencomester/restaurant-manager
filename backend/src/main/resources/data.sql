@@ -31,14 +31,23 @@ VALUES
     (6, 1), (6, 2), (6, 4);
 
 -- Asztalok beszúrása
+-- Asztalok beszúrása
 INSERT INTO restaurant_table (number, capacity) VALUES
-                                                    (1, 4),
+                                                    (1, 2),
                                                     (2, 2),
-                                                    (3, 6);
+                                                    (3, 4),
+                                                    (4, 4),
+                                                    (5, 4),
+                                                    (6, 4),
+                                                    (7, 6),
+                                                    (8, 6),
+                                                    (9, 8),
+                                                    (10, 8);
 
 -- Felhasználók beszúrása (jelszó mindegyikhez: "password")
 INSERT INTO users (username, name, email, phone, pass, role, table_id) VALUES
     ('janos', 'Kovács János', 'janos@example.com', '+36301234567', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'GUEST', 1),
+    ('janos2', 'Kovács János', 'janos2@example.com', '+36302234567', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'GUEST', NULL),
     ('pincer1', 'Nagy Péter', 'pincer1@restaurant.hu', '+36301112222', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'WAITER', NULL),
     ('szakacs1', 'Tóth Gábor', 'szakacs1@restaurant.hu', '+36303334444', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'COOK', NULL),
     ('admin', 'Adminisztrátor', 'admin@restaurant.hu', '+36309998888', '$2a$10$GRLdNijSQMUvl/au9ofL.eDwmoohzzS7.rmNSJZ.0FxO/BTk76klW', 'ADMIN', NULL);

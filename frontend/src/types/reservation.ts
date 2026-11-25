@@ -5,8 +5,10 @@
 export interface RestaurantTable {
   id: number;
   tableNumber: number;
-  capacity: number; // Férőhely: 2, 4, 6 vagy 8 fő
-  isAvailable: boolean; // Szabad (true) vagy már foglalt az adott idősávban (false)
+  capacity: number;
+  isAvailable: boolean;
+  userId?: number | null;
+  username?: string | null;
 }
 
 /**

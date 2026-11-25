@@ -12,6 +12,8 @@ export interface UserDto {
   email: string;
   phone?: string;
   role: UserRole;
+  tableId?: number | null;
+  tableNumber?: number | null;
 }
 
 export interface LoginDto {
