@@ -99,6 +99,13 @@ class MenuControllerIntegrationTests {
                         .content("{\"name\": \"Előételek\"}"))
                 .andExpect(status().isConflict())
                 .andExpect(jsonPath("$.error.code").value("DATA_CONFLICT"));
+
+        mockMvc.perform(get("/api/menu/5"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.allergens[0].name").value("Diófélék"))
+                .andExpect(jsonPath("$.data.allergens[1].name").value("Glutén"))
+                .andExpect(jsonPath("$.data.allergens[2].name").value("Laktóz"))
+                .andExpect(jsonPath("$.data.allergens[3].name").value("Tojás"));
     }
 
     @Test

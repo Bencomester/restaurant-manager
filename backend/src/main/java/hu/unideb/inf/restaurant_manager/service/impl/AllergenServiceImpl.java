@@ -9,6 +9,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Comparator;
 import java.util.List;
 
 @Service
@@ -21,7 +22,11 @@ public class AllergenServiceImpl implements AllergenService {
     @Override
     @Transactional(readOnly = true)
     public List<AllergenDto> findAll() {
-        return allergenMapper.toDto(allergenRepository.findAll());
+        return allergenRepository.findAll().stream()
+                .map(allergenMapper::toDto)
+                .sorted(Comparator.comparing(AllergenDto::getName, String.CASE_INSENSITIVE_ORDER)
+                        .thenComparing(AllergenDto::getId, Comparator.nullsLast(Comparator.naturalOrder())))
+                .toList();
     }
 
     @Override

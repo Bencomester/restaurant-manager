@@ -4,13 +4,16 @@ import hu.unideb.inf.restaurant_manager.data.entity.AllergenEntity;
 import hu.unideb.inf.restaurant_manager.data.entity.MenuEntity;
 import hu.unideb.inf.restaurant_manager.data.repository.AllergenRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.CategoryRepository;
+import hu.unideb.inf.restaurant_manager.service.dto.AllergenDto;
 import hu.unideb.inf.restaurant_manager.service.dto.MenuDto.MenuItemDto;
 import hu.unideb.inf.restaurant_manager.service.dto.MenuSaveDto;
+import org.mapstruct.AfterMapping;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 import org.mapstruct.MappingTarget;
 import org.springframework.beans.factory.annotation.Autowired;
 
+import java.util.Comparator;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -48,5 +51,17 @@ public abstract class MenuMapper {
             return new HashSet<>();
         }
         return new HashSet<>(allergenRepository.findAllById(allergenIds));
+    }
+
+    @AfterMapping
+    protected void sortAllergens(@MappingTarget MenuItemDto dto) {
+        if (dto.getAllergens() != null) {
+            dto.setAllergens(
+                    dto.getAllergens().stream()
+                            .sorted(Comparator.comparing(AllergenDto::getName, String.CASE_INSENSITIVE_ORDER)
+                                    .thenComparing(AllergenDto::getId, Comparator.nullsLast(Comparator.naturalOrder())))
+                            .toList()
+            );
+        }
     }
 }
