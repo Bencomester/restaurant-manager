@@ -73,6 +73,9 @@ public class SecurityUtil {
     }
 
     public void persistCurrentContext(HttpServletRequest request, HttpServletResponse response) {
+        if (request.getSession(false) != null) {
+            request.changeSessionId();
+        }
         securityContextRepository.saveContext(SecurityContextHolder.getContext(), request, response);
     }
 

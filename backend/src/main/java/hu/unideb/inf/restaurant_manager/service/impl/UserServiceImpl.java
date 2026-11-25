@@ -2,7 +2,9 @@ package hu.unideb.inf.restaurant_manager.service.impl;
 
 import hu.unideb.inf.restaurant_manager.config.SecurityUtil;
 import hu.unideb.inf.restaurant_manager.data.entity.UserEntity;
+import hu.unideb.inf.restaurant_manager.data.enums.OrderStatus;
 import hu.unideb.inf.restaurant_manager.data.enums.Role;
+import hu.unideb.inf.restaurant_manager.data.repository.OrderRepository;
 import hu.unideb.inf.restaurant_manager.data.repository.UserRepository;
 import hu.unideb.inf.restaurant_manager.service.UserService;
 import hu.unideb.inf.restaurant_manager.service.dto.LoginDto;
@@ -27,6 +29,7 @@ public class UserServiceImpl implements UserService {
     private final UserMapper userMapper;
     private final PasswordEncoder passwordEncoder;
     private final SecurityUtil securityUtil;
+    private final OrderRepository orderRepository;
 
     @Override
     @Transactional(readOnly = true)
@@ -128,6 +131,12 @@ public class UserServiceImpl implements UserService {
         UserEntity entity = getUserOrThrow(id);
         if (entity.getRole() == Role.ADMIN && userRepository.countByRole(Role.ADMIN) <= 1) {
             throw new IllegalArgumentException("Cannot delete the last admin user");
+        }
+        if (entity.getTable() != null) {
+            throw new IllegalArgumentException("Cannot delete user while seated at a table");
+        }
+        if (orderRepository.existsByUser_idAndStatusIn(id, OrderStatus.activeStatuses())) {
+            throw new IllegalArgumentException("Cannot delete user with active orders");
         }
         userRepository.delete(entity);
     }

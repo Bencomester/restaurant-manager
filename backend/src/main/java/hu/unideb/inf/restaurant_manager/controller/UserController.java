@@ -9,7 +9,6 @@ import hu.unideb.inf.restaurant_manager.service.dto.UserDto;
 import hu.unideb.inf.restaurant_manager.service.dto.UserSaveDto;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
-import jakarta.servlet.http.HttpSession;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.web.bind.annotation.*;
@@ -32,8 +31,8 @@ public class UserController {
     }
 
     @PostMapping("/logout")
-    public void logout(HttpSession session) {
-        securityUtil.clearAuthentication(session);
+    public void logout(HttpServletRequest request) {
+        securityUtil.clearAuthentication(request.getSession(false));
     }
 
     @GetMapping("/me")

@@ -1,5 +1,6 @@
 package hu.unideb.inf.restaurant_manager.config;
 
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.core.MethodParameter;
 import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.http.HttpStatus;
@@ -19,6 +20,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseBodyAdvice;
 
+@Slf4j
 @RestControllerAdvice
 public class ExceptionHandlerConfig implements ResponseBodyAdvice<Object> {
 
@@ -68,7 +70,8 @@ public class ExceptionHandlerConfig implements ResponseBodyAdvice<Object> {
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<Response<Void>> handleGenericException(Exception ex) {
-        return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", ex.getMessage());
+        log.error("Unhandled exception", ex);
+        return buildErrorResponse(HttpStatus.INTERNAL_SERVER_ERROR, "INTERNAL_SERVER_ERROR", "An unexpected error occurred");
     }
 
     @ExceptionHandler({
@@ -76,8 +79,9 @@ public class ExceptionHandlerConfig implements ResponseBodyAdvice<Object> {
             MethodArgumentTypeMismatchException.class,
             MissingServletRequestParameterException.class
     })
-    public ResponseEntity<Response<Void>> handleInvalidRequestInput(Exception exception) {
-        return buildErrorResponse(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", exception.getMessage());
+    public ResponseEntity<Response<Void>> handleInvalidRequestInput(Exception ex) {
+        log.warn("Invalid request input: {}", ex.getMessage());
+        return buildErrorResponse(HttpStatus.BAD_REQUEST, "INVALID_REQUEST", "Invalid request input");
     }
 
     @ExceptionHandler(DataIntegrityViolationException.class)
