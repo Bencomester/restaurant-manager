@@ -27,21 +27,30 @@ export const ItemFormModal: React.FC<ItemFormModalProps> = ({
     const [selectedAllergenIds, setSelectedAllergenIds] = useState<number[]>([]);
 
     useEffect(() => {
+        if (!isOpen) return;
+
         if (initialData) {
             setName(initialData.name || '');
-            setPrice('');
+            setPrice(
+                initialData.price !== undefined && initialData.price !== null
+                    ? String(initialData.price)
+                    : ''
+            );
             setDescription(initialData.description || '');
             setImg(initialData.img || '');
-            const initialCatId = initialData.category?.categoryId || initialData.category?.categoryId || '';
-            setCategoryId(initialCatId);
-            setSelectedAllergenIds(initialData.allergens?.map((a) => a.id) || []);
+
+            const catObj = initialData.category as { categoryId?: number; id?: number } | undefined;
+            setCategoryId(catObj?.categoryId ?? catObj?.id ?? '');
+            setSelectedAllergenIds(
+                Array.isArray(initialData.allergens) ? initialData.allergens.map((a) => a.id) : []
+            );
         } else {
             setName('');
             setPrice('');
             setDescription('');
             setImg('');
-            const defaultCatId = categories[0]?.categoryId || categories[0]?.categoryId || '';
-            setCategoryId(defaultCatId);
+            const firstCat = categories[0] as { categoryId?: number; id?: number } | undefined;
+            setCategoryId(firstCat?.categoryId ?? firstCat?.id ?? '');
             setSelectedAllergenIds([]);
         }
     }, [initialData, categories, isOpen]);
@@ -98,6 +107,7 @@ export const ItemFormModal: React.FC<ItemFormModalProps> = ({
                             type="number"
                             required
                             min="0"
+                            placeholder="Pl. 2490"
                             value={price}
                             onChange={(e) => setPrice(e.target.value)}
                         />

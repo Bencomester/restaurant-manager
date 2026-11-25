@@ -1,4 +1,4 @@
-import { request } from './api';
+import { request, extractErrorMessage } from './api';
 import type { MenuCategoryDto, MenuItemDto, CategorySummary, AllergenDto } from '../types/menu';
 
 /**
@@ -14,9 +14,15 @@ export const CATEGORY_IMAGES: Record<string, string> = {
   default: 'https://images.unsplash.com/photo-1504674900247-0877df9cc836?auto=format&fit=crop&w=400&q=80',
 };
 
+const toCategorySummary = (cat: MenuCategoryDto): CategorySummary => ({
+  categoryId: cat.categoryId,
+  categoryName: cat.categoryName,
+  image: CATEGORY_IMAGES[String(cat.categoryId)] || CATEGORY_IMAGES.default,
+  itemCount: cat.items ? cat.items.length : 0,
+});
+
 /**
  * MenuService - Étlap és kategóriák lekérése a backend REST API-ról.
- * 
  * Közvetlenül a futó Spring Boot backend /api/menu végpontjait hívja.
  */
 export const menuService = {
@@ -26,6 +32,9 @@ export const menuService = {
   async getMenu(): Promise<MenuCategoryDto[]> {
     try {
       const response = await request<MenuCategoryDto[]>('/api/menu');
+      if (Array.isArray(response)) {
+        return response;
+      }
       if (response && response.success && Array.isArray(response.data)) {
         return response.data;
       }
@@ -41,21 +50,32 @@ export const menuService = {
    */
   async getCategories(): Promise<CategorySummary[]> {
     const menu = await this.getMenu();
-    return menu.map((cat) => ({
-      categoryId: cat.categoryId,
-      categoryName: cat.categoryName,
-      image: CATEGORY_IMAGES[String(cat.categoryId)] || CATEGORY_IMAGES.default,
-      itemCount: cat.items ? cat.items.length : 0,
-    }));
+    return menu.map(toCategorySummary);
   },
 
   /**
    * Lekéri egy adott kategória ételeit a kategória azonosítója (ID) alapján.
    */
-  async getMenuItemsByCategory(categoryId: number): Promise<MenuItemDto[]> {
+  async getMenuItemsByCategory(categoryId?: number | null): Promise<MenuItemDto[]> {
     const menu = await this.getMenu();
+    if (categoryId === undefined || categoryId === null) {
+      return menu.flatMap((cat) =>
+          (cat.items || []).map((item) => ({
+            ...item,
+            category: item.category ?? toCategorySummary(cat),
+          }))
+      );
+    }
+
     const category = menu.find((cat) => cat.categoryId === categoryId);
-    return category && category.items ? category.items : [];
+    if (!category || !category.items) {
+      return [];
+    }
+
+    return category.items.map((item) => ({
+      ...item,
+      category: item.category ?? toCategorySummary(category),
+    }));
   },
 
   /**
@@ -68,7 +88,6 @@ export const menuService = {
         return response.data;
       }
     } catch {
-      // Fallback a teljes menüből való keresésre
       const menu = await this.getMenu();
       for (const cat of menu) {
         const item = cat.items?.find((i) => i.id === id);
@@ -89,11 +108,16 @@ export const menuService = {
   },
 
   /**
-   * Összes étel kilistázása az Admin felülethez.
+   * Összes étel kilistázása az Admin felülethez (kategória-adatokkal kiegészítve).
    */
   async getAllMenuItems(): Promise<MenuItemDto[]> {
     const menu = await this.getMenu();
-    return menu.flatMap((cat) => cat.items || []);
+    return menu.flatMap((cat) =>
+        (cat.items || []).map((item) => ({
+          ...item,
+          category: item.category ?? toCategorySummary(cat),
+        }))
+    );
   },
 
   /**
@@ -109,7 +133,11 @@ export const menuService = {
     if (response && response.success && response.data) {
       return response.data;
     }
-    throw new Error('Nem sikerült létrehozni az új ételt.');
+    if (response && typeof response === 'object' && 'id' in response) {
+      return response as unknown as MenuItemDto;
+    }
+
+    throw new Error(extractErrorMessage(response, 'Nem sikerült létrehozni az új ételt.'));
   },
 
   /**
@@ -125,39 +153,72 @@ export const menuService = {
     if (response && response.success && response.data) {
       return response.data;
     }
-    throw new Error(`Nem sikerült frissíteni a(z) ${id} azonosítójú ételt.`);
+    if (response && typeof response === 'object' && 'id' in response) {
+      return response as unknown as MenuItemDto;
+    }
+
+    throw new Error(
+        extractErrorMessage(response, `Nem sikerült frissíteni a(z) ${id} azonosítójú ételt.`)
+    );
   },
 
   /**
-   * Étel aktív/inaktív állapotának átváltása (PATCH /api/menu/{id}/status).
+   * Étel aktív/inaktív állapotának átváltása.
    */
-  async toggleItemStatus(id: number, active: boolean): Promise<void> {
-    await request(`/api/menu/${id}/status`, {
+  async toggleItemStatus(itemOrId: MenuItemDto | number, active?: boolean): Promise<void> {
+    if (typeof itemOrId === 'object') {
+      const updated = { ...itemOrId, active: !itemOrId.active };
+      const response = await request<void>(`/api/menu/${itemOrId.id}`, {
+        method: 'PUT',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(updated),
+      });
+
+      if (response && 'success' in response && !response.success) {
+        throw new Error(extractErrorMessage(response, 'Nem sikerült módosítani az étel státuszát.'));
+      }
+      return;
+    }
+
+    const response = await request<void>(`/api/menu/${itemOrId}/status`, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ active }),
     });
+
+    if (response && 'success' in response && !response.success) {
+      throw new Error(extractErrorMessage(response, 'Nem sikerült módosítani az étel státuszát.'));
+    }
   },
 
   /**
    * Étel törlése (DELETE /api/menu/{id}).
    */
   async deleteMenuItem(id: number): Promise<void> {
-    await request(`/api/menu/${id}`, { method: 'DELETE' });
+    const response = await request<void>(`/api/menu/${id}`, { method: 'DELETE' });
+
+    if (response && 'success' in response && !response.success) {
+      throw new Error(extractErrorMessage(response, 'Nem sikerült törölni az ételt a szerverről.'));
+    }
   },
 
   /**
-   * Allergének lekérése az Admin formhoz (/api/allergens).
+   * Allergének kinyerése a menüből (külön /api/allergens végpont nélkül).
    */
   async getAllergens(): Promise<AllergenDto[]> {
-    try {
-      const response = await request<AllergenDto[]>('/api/allergens');
-      if (response && response.success && Array.isArray(response.data)) {
-        return response.data;
+    const menu = await this.getMenu();
+    const allergenMap = new Map<number, AllergenDto>();
+
+    for (const cat of menu) {
+      for (const item of cat.items || []) {
+        for (const allergen of item.allergens || []) {
+          if (!allergenMap.has(allergen.id)) {
+            allergenMap.set(allergen.id, allergen);
+          }
+        }
       }
-    } catch {
-      console.warn('[menuService] Allergének nem érhetők el a backendről.');
     }
-    return [];
+
+    return Array.from(allergenMap.values()).sort((a, b) => a.id - b.id);
   },
 };

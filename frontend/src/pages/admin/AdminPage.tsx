@@ -1,8 +1,11 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { AdminNavbar } from '../../components/admin/AdminNavbar';
 import { menuService } from '../../services/menuService';
 import type { MenuItemDto, CategorySummary, AllergenDto } from '../../types/menu';
 import { ItemFormModal } from '../../components/admin/ItemFormModal';
+import { userAdminService, type AdminUserDto, type UserRole } from '../../services/userAdminService';
+import { UserTable } from '../../components/admin/UserTable';
+import { authService } from '../../services/authService';
 import './AdminPage.css';
 
 const FALLBACK_FOOD_IMG =
@@ -12,43 +15,58 @@ export const AdminPage: React.FC = () => {
     const [menuItems, setMenuItems] = useState<MenuItemDto[]>([]);
     const [categories, setCategories] = useState<CategorySummary[]>([]);
     const [allergens, setAllergens] = useState<AllergenDto[]>([]);
+    const [users, setUsers] = useState<AdminUserDto[]>([]);
+
     const [loading, setLoading] = useState<boolean>(true);
     const [error, setError] = useState<string | null>(null);
 
+    const [activeTab, setActiveTab] = useState<'menu' | 'users'>('menu');
     const [isItemModalOpen, setIsItemModalOpen] = useState<boolean>(false);
     const [editingItem, setEditingItem] = useState<MenuItemDto | null>(null);
 
-    // 1. Adatok betöltése a menuService-en keresztül (isMounted mintával)
+    const currentUser = authService.getCachedUser();
+
+    // Hibaüzenet automatikus eltüntetése 5 másodperc után
     useEffect(() => {
-        let isMounted = true;
-        setLoading(true);
+        if (!error) return;
+        const timer = setTimeout(() => {
+            setError(null);
+        }, 5000);
+        return () => clearTimeout(timer);
+    }, [error]);
 
-        Promise.allSettled([
-            menuService.getAllMenuItems ? menuService.getAllMenuItems() : fetch('/api/menu').then((r) => r.json()),
-            menuService.getCategories ? menuService.getCategories() : fetch('/api/categories').then((r) => r.json()),
-            menuService.getAllergens ? menuService.getAllergens() : fetch('/api/allergens').then((r) => r.json()),
-        ])
-            .then(([menuRes, catRes, allergenRes]) => {
-                if (!isMounted) return;
-
-                if (menuRes.status === 'fulfilled') setMenuItems(menuRes.value || []);
-                if (catRes.status === 'fulfilled') setCategories(catRes.value || []);
-                if (allergenRes.status === 'fulfilled') setAllergens(allergenRes.value || []);
-
-                setLoading(false);
-            })
-            .catch((err) => {
-                console.error('Hiba az adatok betöltésekor:', err);
-                if (isMounted) {
-                    setError('Nem sikerült betölteni a menü adatait.');
-                    setLoading(false);
-                }
-            });
-
-        return () => {
-            isMounted = false;
-        };
+    // 1. Összes adat (ételek, kategóriák, allergének, felhasználók) betöltése
+    const loadData = useCallback(async () => {
+        setError(null);
+        try {
+            const [itemsData, categoriesData, allergensData, usersData] = await Promise.all([
+                menuService.getAllMenuItems(),
+                menuService.getCategories(),
+                menuService.getAllergens(),
+                userAdminService.getAllUsers(),
+            ]);
+            setMenuItems(itemsData);
+            setCategories(categoriesData);
+            setAllergens(allergensData);
+            setUsers(usersData);
+        } catch (err) {
+            console.error('Hiba az adatok betöltésekor:', err);
+            const msg = err instanceof Error ? err.message : '';
+            if (msg.includes('401') || msg.includes('403')) {
+                await authService.logout();
+                window.location.href = '/';
+                return;
+            }
+            setError('Nem sikerült betölteni az adatokat a szerverről.');
+        } finally {
+            setLoading(false);
+        }
     }, []);
+
+    useEffect(() => {
+        setLoading(true);
+        void loadData();
+    }, [loadData]);
 
     // 2. Segédfüggvények (Ár formázás és Kép fallback)
     const formatPrice = (price: number) => {
@@ -75,75 +93,117 @@ export const AdminPage: React.FC = () => {
 
     // 4. Étel mentése (Új / Szerkesztés)
     const handleSaveItem = async (itemData: Partial<MenuItemDto>) => {
-        if (itemData.id) {
-            // Szerkesztés (PUT)
-            setMenuItems((prev) =>
-                prev.map((i) => (i.id === itemData.id ? ({ ...i, ...itemData } as MenuItemDto) : i))
-            );
-
-            try {
-                if (menuService.updateMenuItem) {
-                    await menuService.updateMenuItem(itemData.id, itemData);
-                }
-            } catch (err) {
-                console.warn('Backend frissítés nem sikerült, de a felületen frissült:', err);
+        try {
+            setError(null);
+            if (itemData.id) {
+                await menuService.updateMenuItem(itemData.id, itemData);
+            } else {
+                await menuService.createMenuItem(itemData);
             }
-        } else {
-            // Új étel felvétele (POST)
-            const newItem: MenuItemDto = {
-                id: Date.now(), // Helyi ideiglenes ID
-                name: itemData.name || '',
-                price: Number(itemData.price) || 0,
-                description: itemData.description || '',
-                img: itemData.img || '',
-                active: true,
-                category: itemData.category,
-                allergens: itemData.allergens || [],
-            };
-
-            setMenuItems((prev) => [newItem, ...prev]);
-
-            try {
-                if (menuService.createMenuItem) {
-                    await menuService.createMenuItem(itemData);
-                }
-            } catch (err) {
-                console.warn('Backend mentés nem sikerült, de a felületen hozzáadva:', err);
-            }
+            await loadData();
+        } catch (err) {
+            console.error('Mentési hiba:', err);
+            setError(err instanceof Error ? err.message : 'Nem sikerült menteni az ételt a szerverre.');
         }
     };
 
-    // 5. Status toggle (Aktív / Inaktív)
+    // 5. Étel státusz váltása (Aktív / Inaktív)
     const handleToggleActive = async (item: MenuItemDto) => {
         const updatedStatus = !item.active;
-
-        // Azonnal frissítjük a helyi state-et:
         setMenuItems((prev) =>
             prev.map((i) => (i.id === item.id ? { ...i, active: updatedStatus } : i))
         );
 
-        // Próbáljuk beküldeni a backendre (ha nincs kész, csendben elkapjuk):
         try {
-            if (menuService.toggleItemStatus) {
-                await menuService.toggleItemStatus(item.id, updatedStatus);
-            }
+            setError(null);
+            await menuService.toggleItemStatus(item);
+            await loadData();
         } catch (err) {
-            console.warn('Backend státuszváltás nem sikerült, de a felületen frissült:', err);
+            console.error('Sikertelen állapotváltás:', err);
+            setError(err instanceof Error ? err.message : 'Nem sikerült módosítani az étel státuszát.');
+            await loadData();
         }
     };
 
-    // 6. Törlés
+    // 6. Étel törlése
     const handleDeleteItem = async (id: number) => {
         if (!window.confirm('Biztosan törölni szeretnéd ezt az ételt?')) return;
 
-        setMenuItems((prev) => prev.filter((i) => i.id !== id));
+        try {
+            setError(null);
+            await menuService.deleteMenuItem(id);
+            await loadData();
+        } catch (err) {
+            console.error('Törlési hiba:', err);
+            const targetItem = menuItems.find((i) => i.id === id);
+
+            if (targetItem && targetItem.active) {
+                const shouldInactivate = window.confirm(
+                    'Ez az étel már szerepel korábbi rendelésben, ezért nem törölhető véglegesen.\n\nSzeretnéd inkább inaktiválni, hogy ne jelenjen meg a vendégeknek?'
+                );
+                if (shouldInactivate) {
+                    try {
+                        await menuService.toggleItemStatus(targetItem);
+                        await loadData();
+                        return;
+                    } catch {
+                        setError('Nem sikerült inaktiválni az ételt.');
+                        return;
+                    }
+                }
+            }
+
+            setError(
+                'Ez az étel már szerepel korábbi rendelésben, ezért nem törölhető véglegesen.'
+            );
+        }
+    };
+
+    // 7. Felhasználó szerepkörének módosítása
+    const handleRoleChange = async (userId: number, newRole: UserRole) => {
+        try {
+            setError(null);
+            await userAdminService.updateUserRole(userId, newRole);
+            await loadData();
+        } catch (err) {
+            console.error('Szerepkör módosítási hiba:', err);
+            const msg = err instanceof Error ? err.message : '';
+            setError(
+                !msg || msg === '[object Object]'
+                    ? 'Nem sikerült módosítani a szerepkört.'
+                    : msg
+            );
+        }
+    };
+
+    // 8. Felhasználó törlése
+    const handleDeleteUser = async (userId: number, username: string) => {
+        if (!window.confirm(`Biztosan törölni szeretnéd a(z) "${username}" felhasználót?`)) return;
 
         try {
-            if (menuService.deleteMenuItem) {
-                await menuService.deleteMenuItem(id);
-            }
+            setError(null);
+            await userAdminService.deleteUser(userId);
+            await loadData();
         } catch (err) {
-            console.error('Sikertelen törlés:', err);
+            console.error('Felhasználó törlési hiba:', err);
+            const msg = err instanceof Error ? err.message : '';
+            const lowerMsg = msg.toLowerCase();
+
+            if (
+                !msg ||
+                msg === '[object Object]' ||
+                lowerMsg.includes('cannot delete') ||
+                lowerMsg.includes('constraint') ||
+                lowerMsg.includes('order') ||
+                msg.includes('500') ||
+                msg.includes('23503')
+            ) {
+                setError(
+                    `A(z) "${username}" felhasználó nem törölhető, mert már tartozik hozzá korábbi rendelés az adatbázisban.`
+                );
+            } else {
+                setError(`Nem sikerült törölni a(z) "${username}" felhasználót: ${msg}`);
+            }
         }
     };
 
@@ -163,18 +223,54 @@ export const AdminPage: React.FC = () => {
             <main className="admin-container">
                 <header className="admin-header">
                     <div>
-                        <h1>Étlap Kezelése</h1>
-                        <p>Ételek, árak, kategóriák és allergének karbantartása</p>
+                        <h1>{activeTab === 'menu' ? 'Étlap Kezelése' : 'Felhasználók Kezelése'}</h1>
+                        <p>
+                            {activeTab === 'menu'
+                                ? 'Ételek, árak, kategóriák és allergének karbantartása'
+                                : 'Regisztrált fiókok, jogosultságok és szerepkörök kezelése'}
+                        </p>
                     </div>
-                    <div className="admin-header-actions">
-                        <button className="btn btn-primary" onClick={handleOpenCreateModal}>
-                            + Új étel
-                        </button>
-                        <button className="btn btn-secondary" onClick={() => alert('Kategória modal nyitása')}>
-                            + Új kategória
-                        </button>
-                    </div>
+                    {activeTab === 'menu' && (
+                        <div className="admin-header-actions">
+                            <button className="btn btn-primary" onClick={handleOpenCreateModal}>
+                                + Új étel
+                            </button>
+                            <button
+                                className="btn btn-secondary"
+                                onClick={() => alert('Kategória modal nyitása')}
+                            >
+                                + Új kategória
+                            </button>
+                        </div>
+                    )}
                 </header>
+
+                {/* Fülváltó sáv (Ételek / Felhasználók) */}
+                <div
+                    className="admin-tabs"
+                    style={{
+                        display: 'flex',
+                        gap: '12px',
+                        marginBottom: '20px',
+                        borderBottom: '2px solid #e5e7eb',
+                        paddingBottom: '12px',
+                    }}
+                >
+                    <button
+                        type="button"
+                        className={`btn ${activeTab === 'menu' ? 'btn-primary' : 'btn-secondary'}`}
+                        onClick={() => setActiveTab('menu')}
+                    >
+                        Ételek ({menuItems.length})
+                    </button>
+                    <button
+                        type="button"
+                        className={`btn ${activeTab === 'users' ? 'btn-primary' : 'btn-secondary'}`}
+                        onClick={() => setActiveTab('users')}
+                    >
+                        Felhasználók ({users.length})
+                    </button>
+                </div>
 
                 {loading && (
                     <div className="admin-loading">
@@ -185,7 +281,7 @@ export const AdminPage: React.FC = () => {
 
                 {error && <div className="admin-error">{error}</div>}
 
-                {!loading && (
+                {!loading && activeTab === 'menu' && (
                     <div className="table-responsive">
                         <table className="admin-table">
                             <thead>
@@ -211,15 +307,15 @@ export const AdminPage: React.FC = () => {
                                         />
                                     </td>
                                     <td className="font-weight-bold">{item.name}</td>
-                                    <td>{item.category?.categoryName || item.category?.categoryName || '—'}</td>
+                                    <td>{item.category?.categoryName || '—'}</td>
                                     <td>{formatPrice(item.price)}</td>
                                     <td>
                                         <div className="badge-list">
                                             {item.allergens && item.allergens.length > 0 ? (
                                                 item.allergens.map((a) => (
                                                     <span key={a.id} className="badge badge-allergen">
-                              {a.name}
-                            </span>
+                                                            {a.name}
+                                                        </span>
                                                 ))
                                             ) : (
                                                 <span className="text-muted">Nincs</span>
@@ -227,9 +323,13 @@ export const AdminPage: React.FC = () => {
                                         </div>
                                     </td>
                                     <td>
-                      <span className={`badge ${item.active ? 'badge-active' : 'badge-inactive'}`}>
-                        {item.active ? 'Aktív' : 'Inaktív'}
-                      </span>
+                                            <span
+                                                className={`badge ${
+                                                    item.active ? 'badge-active' : 'badge-inactive'
+                                                }`}
+                                            >
+                                                {item.active ? 'Aktív' : 'Inaktív'}
+                                            </span>
                                     </td>
                                     <td>
                                         <div className="action-buttons">
@@ -241,7 +341,9 @@ export const AdminPage: React.FC = () => {
                                                 ✏️
                                             </button>
                                             <button
-                                                className={`btn-icon ${item.active ? 'btn-warn' : 'btn-success'}`}
+                                                className={`btn-icon ${
+                                                    item.active ? 'btn-warn' : 'btn-success'
+                                                }`}
                                                 title={item.active ? 'Inaktiválás' : 'Aktiválás'}
                                                 onClick={() => handleToggleActive(item)}
                                             >
@@ -261,6 +363,15 @@ export const AdminPage: React.FC = () => {
                             </tbody>
                         </table>
                     </div>
+                )}
+
+                {!loading && activeTab === 'users' && (
+                    <UserTable
+                        users={users}
+                        currentUsername={currentUser?.username}
+                        onRoleChange={handleRoleChange}
+                        onDeleteUser={handleDeleteUser}
+                    />
                 )}
             </main>
         </div>

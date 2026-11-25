@@ -69,7 +69,10 @@ public class SecurityConfig {
                         .requestMatchers("/api/user/**").hasAnyRole(guest, waiter, cook, admin)
                         .anyRequest().authenticated()
                 )
-                .httpBasic(Customizer.withDefaults());
+                .httpBasic(basic -> basic.authenticationEntryPoint(
+                        (request, response, authException) ->
+                                response.sendError(jakarta.servlet.http.HttpServletResponse.SC_UNAUTHORIZED, "Unauthorized")
+                ));
         return http.build();
     }
 
