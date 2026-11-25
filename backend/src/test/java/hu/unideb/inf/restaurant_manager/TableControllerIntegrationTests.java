@@ -112,6 +112,24 @@ class TableControllerIntegrationTests {
                 .andExpect(status().isBadRequest());
 
         mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "COOKING")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COOKING"));
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "READY")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("READY"));
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "DELIVERED")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("DELIVERED"));
+
+        mockMvc.perform(patch("/api/order/1/status")
                         .param("status", "COMPLETED")
                         .with(httpBasic("pincer1", "password")))
                 .andExpect(status().isOk())

@@ -160,4 +160,246 @@ class OrderControllerIntegrationTests {
                                 """))
                 .andExpect(status().isBadRequest());
     }
+
+    @Test
+    void roleBasedOrderStatusTransitionsAndGuestLockShouldWork() throws Exception {
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "COOKING")
+                        .with(httpBasic("janos", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "COOKING")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "READY")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "COMPLETED")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "COOKING")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COOKING"));
+
+        mockMvc.perform(put("/api/order/1")
+                        .with(httpBasic("janos", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "userId": 1,
+                                  "note": "Túl késő módosítani",
+                                  "items": [ { "menuId": 1, "amount": 1 } ]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(delete("/api/order/1").with(httpBasic("janos", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "CANCELLED")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "READY")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("READY"));
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "DELIVERED")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "DELIVERED")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("DELIVERED"));
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "COMPLETED")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COMPLETED"));
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "CANCELLED")
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(delete("/api/order/1").with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void kitchenOrdersShouldReturnPendingCookingAndReadyInCreationOrder() throws Exception {
+        MvcResult secondOrderResult = mockMvc.perform(post("/api/order")
+                        .with(httpBasic("janos", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "userId": 1,
+                                  "items": [ { "menuId": 1, "amount": 1 } ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        Integer secondOrderId = JsonPath.read(secondOrderResult.getResponse().getContentAsString(), "$.data.id");
+
+        MvcResult cancelledOrderResult = mockMvc.perform(post("/api/order")
+                        .with(httpBasic("janos", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "userId": 1,
+                                  "items": [ { "menuId": 3, "amount": 1 } ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        Integer cancelledOrderId = JsonPath.read(cancelledOrderResult.getResponse().getContentAsString(), "$.data.id");
+
+        mockMvc.perform(patch("/api/order/" + cancelledOrderId + "/status")
+                        .param("status", "CANCELLED")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "COOKING")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/order/kitchen").with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(2))
+                .andExpect(jsonPath("$.data[0].id").value(1))
+                .andExpect(jsonPath("$.data[0].status").value("COOKING"))
+                .andExpect(jsonPath("$.data[1].id").value(secondOrderId))
+                .andExpect(jsonPath("$.data[1].status").value("PENDING"));
+
+        mockMvc.perform(get("/api/order/kitchen").with(httpBasic("admin", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(get("/api/order/kitchen").with(httpBasic("janos", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/order/kitchen").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isForbidden());
+    }
+
+    @Test
+    void staffCanViewOrdersByTableAndGuestIsBlocked() throws Exception {
+        mockMvc.perform(get("/api/order/table/1").with(httpBasic("janos", "password")))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/order/table/1").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(1))
+                .andExpect(jsonPath("$.data[0].id").value(1))
+                .andExpect(jsonPath("$.data[0].tableNumber").value(1));
+
+        mockMvc.perform(get("/api/order/table/2").with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.length()").value(0));
+
+        mockMvc.perform(get("/api/order/table/999").with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+    }
+
+    @Test
+    void completingOrderWithOtherActiveOrdersAndErrorPathsShouldWork() throws Exception {
+        mockMvc.perform(get("/api/order/999").with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(get("/api/order/user/999").with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(post("/api/order")
+                        .with(httpBasic("janos", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "userId": 1,
+                                  "items": [ { "menuId": 999, "amount": 1 } ]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+
+        MvcResult secondOrder = mockMvc.perform(post("/api/order")
+                        .with(httpBasic("janos", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "userId": 1,
+                                  "items": [ { "menuId": 1, "amount": 1 } ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        Integer secondOrderId = JsonPath.read(secondOrder.getResponse().getContentAsString(), "$.data.id");
+
+        for (String status : new String[]{"COOKING", "READY", "DELIVERED", "COMPLETED"}) {
+            mockMvc.perform(patch("/api/order/1/status")
+                            .param("status", status)
+                            .with(httpBasic("admin", "password")))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(get("/api/table/1").with(httpBasic("admin", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.available").value(false))
+                .andExpect(jsonPath("$.data.userId").value(1));
+
+        mockMvc.perform(post("/api/table/1/free").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk());
+
+        for (String status : new String[]{"COOKING", "READY", "DELIVERED", "COMPLETED"}) {
+            mockMvc.perform(patch("/api/order/" + secondOrderId + "/status")
+                            .param("status", status)
+                            .with(httpBasic("admin", "password")))
+                    .andExpect(status().isOk());
+        }
+
+        mockMvc.perform(post("/api/table/1/select").with(httpBasic("janos", "password")))
+                .andExpect(status().isOk());
+
+        MvcResult thirdOrder = mockMvc.perform(post("/api/order")
+                        .with(httpBasic("janos", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "userId": 1,
+                                  "items": [ { "menuId": 1, "amount": 1 } ]
+                                }
+                                """))
+                .andExpect(status().isOk())
+                .andReturn();
+        Integer thirdOrderId = JsonPath.read(thirdOrder.getResponse().getContentAsString(), "$.data.id");
+
+        mockMvc.perform(patch("/api/order/" + thirdOrderId + "/status")
+                        .param("status", "CANCELLED")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk());
+
+        mockMvc.perform(put("/api/order/" + thirdOrderId)
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                                {
+                                  "userId": 1,
+                                  "items": [ { "menuId": 1, "amount": 2 } ]
+                                }
+                                """))
+                .andExpect(status().isBadRequest());
+    }
 }

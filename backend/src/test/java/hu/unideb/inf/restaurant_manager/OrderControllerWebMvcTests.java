@@ -14,9 +14,7 @@ import org.springframework.security.test.context.support.WithMockUser;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
-import static org.mockito.ArgumentMatchers.any;
-import static org.mockito.Mockito.never;
-import static org.mockito.Mockito.verify;
+import static org.mockito.Mockito.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.delete;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.patch;
@@ -73,5 +71,27 @@ class OrderControllerWebMvcTests {
                 .andExpect(jsonPath("$.error.code").value("VALIDATION_ERROR"));
 
         verify(orderService, never()).createOrder(any());
+    }
+
+    @Test
+    @WithMockUser(roles = "GUEST")
+    void filterChainShouldBlockGuestFromKitchenAndTableOrders() throws Exception {
+        mockMvc.perform(get("/api/order/kitchen"))
+                .andExpect(status().isForbidden());
+
+        mockMvc.perform(get("/api/order/table/1"))
+                .andExpect(status().isForbidden());
+
+        verify(orderService, never()).findKitchenOrders();
+        verify(orderService, never()).findByTableId(1L);
+    }
+
+    @Test
+    @WithMockUser(roles = "WAITER")
+    void filterChainShouldBlockWaiterFromKitchenOrders() throws Exception {
+        mockMvc.perform(get("/api/order/kitchen"))
+                .andExpect(status().isForbidden());
+
+        verify(orderService, never()).findKitchenOrders();
     }
 }
