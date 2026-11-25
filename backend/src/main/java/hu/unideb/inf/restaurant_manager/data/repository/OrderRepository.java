@@ -12,6 +12,8 @@ import java.util.List;
 public interface OrderRepository extends JpaRepository<OrderEntity, Long> {
     List<OrderEntity> findAllByUser_idOrderByCreatedAtDesc(Long userId);
     List<OrderEntity> findAllByStatusOrderByCreatedAtAsc(OrderStatus status);
+    List<OrderEntity> findAllByStatusInOrderByCreatedAtAscIdAsc(Collection<OrderStatus> statuses);
+    List<OrderEntity> findAllByTable_IdOrderByCreatedAtDescIdDesc(Long tableId);
     List<OrderEntity> findAllByOrderByCreatedAtDesc();
     boolean existsByTable_Id(Long tableId);
     boolean existsByTable_IdAndStatusIn(Long tableId, Collection<OrderStatus> statuses);

@@ -53,6 +53,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/order/*").hasAnyRole(guest, waiter, admin)
                         .requestMatchers(HttpMethod.DELETE, "/api/order/*").hasAnyRole(guest, waiter, admin)
                         .requestMatchers(HttpMethod.GET, "/api/order/all").hasAnyRole(waiter, cook, admin)
+                        .requestMatchers(HttpMethod.GET, "/api/order/kitchen").hasAnyRole(cook, admin)
+                        .requestMatchers(HttpMethod.GET, "/api/order/table/*").hasAnyRole(waiter, cook, admin)
                         .requestMatchers(HttpMethod.PATCH, "/api/order/*/status").hasAnyRole(waiter, cook, admin)
                         .requestMatchers(HttpMethod.GET, "/api/order/**").hasAnyRole(guest, waiter, cook, admin)
 
