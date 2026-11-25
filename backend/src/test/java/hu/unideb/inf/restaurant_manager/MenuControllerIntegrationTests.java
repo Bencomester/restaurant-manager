@@ -1,11 +1,13 @@
 package hu.unideb.inf.restaurant_manager;
 
+import com.jayway.jsonpath.JsonPath;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.webmvc.test.autoconfigure.AutoConfigureMockMvc;
 import org.springframework.http.MediaType;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.transaction.annotation.Transactional;
 
 import static org.springframework.security.test.web.servlet.request.SecurityMockMvcRequestPostProcessors.httpBasic;
@@ -67,6 +69,20 @@ class MenuControllerIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.active").value(false));
 
+        mockMvc.perform(put("/api/menu/1")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("""
+                              {
+                                "name": "Ásványvíz",
+                                "price": 500,
+                                "active": true,
+                                "categoryId": 4,
+                                "allergenIds": []
+                              }
+                              """))
+                .andExpect(status().isOk());
+
         mockMvc.perform(delete("/api/menu/2")
                         .with(httpBasic("admin", "password")))
                 .andExpect(status().isOk());
@@ -87,7 +103,6 @@ class MenuControllerIntegrationTests {
 
     @Test
     void categoryAndAllergenCrudShouldWork() throws Exception {
-        // Category endpoints
         mockMvc.perform(get("/api/menu/category"))
                 .andExpect(status().isOk());
 
@@ -100,13 +115,6 @@ class MenuControllerIntegrationTests {
         mockMvc.perform(get("/api/menu/category/1/items"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.items").isArray());
-
-        mockMvc.perform(post("/api/menu/category")
-                        .with(httpBasic("admin", "password"))
-                        .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"name\": \"Levesek\"}"))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.name").value("Levesek"));
 
         mockMvc.perform(put("/api/menu/category/1")
                         .with(httpBasic("admin", "password"))
@@ -124,12 +132,18 @@ class MenuControllerIntegrationTests {
         mockMvc.perform(get("/api/menu/allergen/999"))
                 .andExpect(status().isBadRequest());
 
-        mockMvc.perform(post("/api/menu/allergen")
+        MvcResult createdAllergen = mockMvc.perform(post("/api/menu/allergen")
                         .with(httpBasic("admin", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
                         .content("{\"name\": \"Szója\"}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.name").value("Szója"));
+                .andExpect(jsonPath("$.data.name").value("Szója"))
+                .andReturn();
+        Integer createdAllergenId = JsonPath.read(createdAllergen.getResponse().getContentAsString(), "$.data.id");
+
+        mockMvc.perform(delete("/api/menu/allergen/" + createdAllergenId)
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isOk());
 
         mockMvc.perform(put("/api/menu/allergen/1")
                         .with(httpBasic("admin", "password"))
@@ -137,5 +151,18 @@ class MenuControllerIntegrationTests {
                         .content("{\"name\": \"Glutén (Búza)\"}"))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.name").value("Glutén (Búza)"));
+
+        MvcResult createdCategory = mockMvc.perform(post("/api/menu/category")
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"name\": \"Levesek\"}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.name").value("Levesek"))
+                .andReturn();
+        Integer createdCategoryId = JsonPath.read(createdCategory.getResponse().getContentAsString(), "$.data.id");
+
+        mockMvc.perform(delete("/api/menu/category/" + createdCategoryId)
+                        .with(httpBasic("admin", "password")))
+                .andExpect(status().isOk());
     }
 }

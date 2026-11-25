@@ -1,6 +1,7 @@
 package hu.unideb.inf.restaurant_manager.service.dto;
 
 import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
@@ -33,6 +34,7 @@ public class OrderCreateDto {
 
         @NotNull(message = "Amount is required")
         @Min(value = 1, message = "Amount must be at least 1")
+        @Max(value = 100, message = "Amount cannot exceed 100")
         private Integer amount;
     }
 }

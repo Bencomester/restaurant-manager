@@ -32,7 +32,7 @@ public class SecurityConfig {
     private final UserRepository userRepository;
 
     @Bean
-    public SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    public SecurityFilterChain filterChain(HttpSecurity http) {
         String admin = Role.ADMIN.toString();
         String guest = Role.GUEST.toString();
         String waiter = Role.WAITER.toString();
@@ -53,6 +53,8 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.PUT, "/api/order/*").hasAnyRole(guest, waiter, admin)
                         .requestMatchers(HttpMethod.DELETE, "/api/order/*").hasAnyRole(guest, waiter, admin)
                         .requestMatchers(HttpMethod.GET, "/api/order/all").hasAnyRole(waiter, cook, admin)
+                        .requestMatchers(HttpMethod.GET, "/api/order/kitchen").hasAnyRole(cook, admin)
+                        .requestMatchers(HttpMethod.GET, "/api/order/table/*").hasAnyRole(waiter, cook, admin)
                         .requestMatchers(HttpMethod.PATCH, "/api/order/*/status").hasAnyRole(waiter, cook, admin)
                         .requestMatchers(HttpMethod.GET, "/api/order/**").hasAnyRole(guest, waiter, cook, admin)
 
@@ -83,7 +85,7 @@ public class SecurityConfig {
     }
 
     @Bean
-    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) throws Exception {
+    public AuthenticationManager authenticationManager(AuthenticationConfiguration authConfig) {
         return authConfig.getAuthenticationManager();
     }
 

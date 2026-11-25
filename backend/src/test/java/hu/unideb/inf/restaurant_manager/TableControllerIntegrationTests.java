@@ -70,6 +70,22 @@ class TableControllerIntegrationTests {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.capacity").value(10));
 
+        mockMvc.perform(get("/api/table/999").with(httpBasic("admin", "password")))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/table/" + createdId)
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"number\": 1, \"capacity\": 10}"))
+                .andExpect(status().isBadRequest());
+
+        mockMvc.perform(put("/api/table/" + createdId)
+                        .with(httpBasic("admin", "password"))
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content("{\"number\": 5, \"capacity\": 10}"))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.number").value(5));
+
         mockMvc.perform(delete("/api/table/" + createdId).with(httpBasic("admin", "password")))
                 .andExpect(status().isOk());
     }
@@ -104,12 +120,34 @@ class TableControllerIntegrationTests {
         mockMvc.perform(post("/api/table/2/free").with(httpBasic("janos", "password")))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.available").value(true));
+
+        mockMvc.perform(post("/api/table/2/free").with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.available").value(true));
     }
 
     @Test
     void completingOrderShouldFreeTableAndDeleteGuardsShouldWork() throws Exception {
         mockMvc.perform(delete("/api/table/1").with(httpBasic("admin", "password")))
                 .andExpect(status().isBadRequest());
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "COOKING")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("COOKING"));
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "READY")
+                        .with(httpBasic("szakacs1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("READY"));
+
+        mockMvc.perform(patch("/api/order/1/status")
+                        .param("status", "DELIVERED")
+                        .with(httpBasic("pincer1", "password")))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.status").value("DELIVERED"));
 
         mockMvc.perform(patch("/api/order/1/status")
                         .param("status", "COMPLETED")

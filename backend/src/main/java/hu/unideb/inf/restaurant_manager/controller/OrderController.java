@@ -22,6 +22,16 @@ public class OrderController {
         return orderService.findAll();
     }
 
+    @GetMapping("/kitchen")
+    public List<OrderDto> getKitchenOrders() {
+        return orderService.findKitchenOrders();
+    }
+
+    @GetMapping("/table/{tableId}")
+    public List<OrderDto> getOrdersByTable(@PathVariable Long tableId) {
+        return orderService.findByTableId(tableId);
+    }
+
     @GetMapping("/{id}")
     public OrderDto getOrderById(@PathVariable Long id) {
         return orderService.findById(id);
