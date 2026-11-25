@@ -22,6 +22,35 @@ const toCategorySummary = (cat: MenuCategoryDto): CategorySummary => ({
 });
 
 /**
+ * Kizárólag a backend MenuSaveDto által várt mezőket állítja össze (id és beágyazott objektumok nélkül).
+ */
+const buildMenuItemPayload = (itemData: Partial<MenuItemDto>) => {
+  const raw = itemData as Record<string, unknown>;
+  const catObj = itemData.category as { categoryId?: number; id?: number } | undefined;
+
+  const resolvedCategoryId =
+      typeof raw.categoryId === 'number'
+          ? raw.categoryId
+          : catObj?.categoryId ?? catObj?.id;
+
+  const allergenIds = Array.isArray(itemData.allergens)
+      ? itemData.allergens.map((a) => a.id)
+      : Array.isArray(raw.allergenIds)
+          ? (raw.allergenIds as number[])
+          : [];
+
+  return {
+    name: itemData.name,
+    price: itemData.price,
+    description: itemData.description ?? '',
+    img: itemData.img ?? '',
+    active: itemData.active ?? true,
+    ...(resolvedCategoryId !== undefined ? { categoryId: resolvedCategoryId } : {}),
+    allergenIds,
+  };
+};
+
+/**
  * MenuService - Étlap és kategóriák lekérése a backend REST API-ról.
  * Közvetlenül a futó Spring Boot backend /api/menu végpontjait hívja.
  */
@@ -124,10 +153,11 @@ export const menuService = {
    * Új étel hozzáadása (POST /api/menu).
    */
   async createMenuItem(itemData: Partial<MenuItemDto>): Promise<MenuItemDto> {
+    const payload = buildMenuItemPayload(itemData);
     const response = await request<MenuItemDto>('/api/menu', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(itemData),
+      body: JSON.stringify(payload),
     });
 
     if (response && response.success && response.data) {
@@ -144,10 +174,11 @@ export const menuService = {
    * Étel adatainak frissítése (PUT /api/menu/{id}).
    */
   async updateMenuItem(id: number, itemData: Partial<MenuItemDto>): Promise<MenuItemDto> {
+    const payload = buildMenuItemPayload(itemData);
     const response = await request<MenuItemDto>(`/api/menu/${id}`, {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(itemData),
+      body: JSON.stringify(payload),
     });
 
     if (response && response.success && response.data) {
@@ -163,32 +194,26 @@ export const menuService = {
   },
 
   /**
-   * Étel aktív/inaktív állapotának átváltása.
+   * Étel aktív/inaktív állapotának átváltása a PUT /api/menu/{id} végponton keresztül.
    */
   async toggleItemStatus(itemOrId: MenuItemDto | number, active?: boolean): Promise<void> {
     if (typeof itemOrId === 'object') {
-      const updated = { ...itemOrId, active: !itemOrId.active };
-      const response = await request<void>(`/api/menu/${itemOrId.id}`, {
-        method: 'PUT',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(updated),
+      await this.updateMenuItem(itemOrId.id, {
+        ...itemOrId,
+        active: !itemOrId.active,
       });
-
-      if (response && 'success' in response && !response.success) {
-        throw new Error(extractErrorMessage(response, 'Nem sikerült módosítani az étel státuszát.'));
-      }
       return;
     }
 
-    const response = await request<void>(`/api/menu/${itemOrId}/status`, {
-      method: 'PATCH',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ active }),
-    });
-
-    if (response && 'success' in response && !response.success) {
-      throw new Error(extractErrorMessage(response, 'Nem sikerült módosítani az étel státuszát.'));
+    const existing = await this.getMenuItemById(itemOrId);
+    if (!existing) {
+      throw new Error(`Nem található a(z) ${itemOrId} azonosítójú étel.`);
     }
+
+    await this.updateMenuItem(itemOrId, {
+      ...existing,
+      active: active ?? !existing.active,
+    });
   },
 
   /**
