@@ -7,7 +7,8 @@ interface TableMapProps {
   tables: RestaurantTable[];
   /** A felhasználó által éppen kijelölt asztal azonosítója */
   selectedTableId: number | null;
-  /** Asztal kijelölésének eseménykezelője */
+  currentUserId?: number | null;
+  canSelect?: boolean;
   onSelectTable: (table: RestaurantTable) => void;
 }
 
@@ -40,102 +41,147 @@ const TABLE_POSITIONS: TablePosition[] = [
   { tableNumber: 10, xPercent: 79.0, yPercent: 77.5, name: '8 fős nagy családi asztal' },
 ];
 
+const MAPPED_NUMBERS = new Set(TABLE_POSITIONS.map((p) => p.tableNumber));
+
 export const TableMap: React.FC<TableMapProps> = ({
-  tables,
-  selectedTableId,
-  onSelectTable,
-}) => {
+                                                    tables,
+                                                    selectedTableId,
+                                                    currentUserId,
+                                                    canSelect = true,
+                                                    onSelectTable,
+                                                  }) => {
+  const extraTables = tables.filter((t) => !MAPPED_NUMBERS.has(t.tableNumber));
+
+  const getStatusClass = (table: RestaurantTable) => {
+    const isMine = currentUserId != null && table.userId === currentUserId;
+    if (isMine) return 'mine';
+    if (!table.isAvailable) return 'occupied';
+    if (table.id === selectedTableId) return 'selected';
+    return 'available';
+  };
+
   return (
-    <div className="table-map-wrapper">
-      {/* 1. Alaprajz Fejléc: Cím és Jelmagyarázat */}
-      <div className="floor-plan-header">
-        <div className="floor-plan-title-block">
-          <h3 className="floor-plan-title">Foglalás</h3>
+      <div className="table-map-wrapper">
+        <div className="floor-plan-header">
+          <div className="floor-plan-title-block">
+            <h3 className="floor-plan-title">Foglalás</h3>
+          </div>
+
+          <div className="table-map-legend">
+            <div className="legend-item">
+              <span className="legend-dot available"></span>
+              <span>Szabad</span>
+            </div>
+            <div className="legend-item">
+              <span className="legend-dot selected"></span>
+              <span>Kiválasztva</span>
+            </div>
+            <div className="legend-item">
+              <span className="legend-dot mine"></span>
+              <span>Saját asztalom</span>
+            </div>
+            <div className="legend-item">
+              <span className="legend-dot occupied"></span>
+              <span>Foglalt</span>
+            </div>
+          </div>
         </div>
 
-        <div className="table-map-legend">
-          <div className="legend-item">
-            <span className="legend-dot available"></span>
-            <span>Szabad</span>
-          </div>
-          <div className="legend-item">
-            <span className="legend-dot selected"></span>
-            <span>Kiválasztva</span>
-          </div>
-          <div className="legend-item">
-            <span className="legend-dot occupied"></span>
-            <span>Foglalt</span>
+        <div className="floorplan-3d-card">
+          <div className="floorplan-3d-stage">
+            <img
+                src="/images/flavoria_floor_plan.jpg"
+                alt="Flavoria Étterem 3D Alaptervrajz"
+                className="floorplan-3d-render"
+            />
+
+            <div className="stage-landmark entrance-landmark">FŐBEJÁRAT</div>
+
+            {TABLE_POSITIONS.map((pos) => {
+              const table = tables.find((t) => t.tableNumber === pos.tableNumber);
+              if (!table) return null;
+
+              const statusClass = getStatusClass(table);
+              const isSelected = statusClass === 'selected';
+              const isMine = statusClass === 'mine';
+              const clickable = canSelect && table.isAvailable;
+
+              return (
+                  <div
+                      key={table.id}
+                      className={`table-pin-anchor ${statusClass}`}
+                      style={{
+                        left: `${pos.xPercent}%`,
+                        top: `${pos.yPercent}%`,
+                      }}
+                  >
+                    {(isSelected || isMine) && <div className="table-spotlight-halo" />}
+
+                    <button
+                        type="button"
+                        className={`table-pin-btn ${statusClass}`}
+                        onClick={() => {
+                          if (clickable) {
+                            onSelectTable(table);
+                          }
+                        }}
+                        disabled={!clickable}
+                        title={`${table.tableNumber}. asztal (${table.capacity} fős) – ${pos.name} [${
+                            isMine
+                                ? 'Saját asztalom'
+                                : !table.isAvailable
+                                    ? 'Foglalt'
+                                    : isSelected
+                                        ? 'Kiválasztva'
+                                        : 'Szabad'
+                        }]`}
+                    >
+                      <span className="pin-number">{table.tableNumber}</span>
+                      <span className="pin-capacity">{table.capacity} fős</span>
+
+                      {isMine && <span className="pin-status-tag active">Saját</span>}
+                      {!isMine && !table.isAvailable && <span className="pin-status-tag">Foglalt</span>}
+                      {isSelected && <span className="pin-status-tag active">Kiválasztva</span>}
+                    </button>
+                  </div>
+              );
+            })}
           </div>
         </div>
-      </div>
 
-      {/* 2. Pixelpontos 3D Alaptervrajz */}
-      <div className="floorplan-3d-card">
-        <div className="floorplan-3d-stage">
-          {/* Valódi generált 3D felülnézeti látványterv (1200 x 896) */}
-          <img
-            src="/images/flavoria_floor_plan.jpg"
-            alt="Flavoria Étterem 3D Alaptervrajz"
-            className="floorplan-3d-render"
-          />
-
-          {/* Tájékozódási pont a tervrajzon */}
-          <div className="stage-landmark entrance-landmark">
-            FŐBEJÁRAT
-          </div>
-
-          {/* Pixelpontosan illesztett asztalgombok közvetlenül a bútorokon */}
-          {TABLE_POSITIONS.map((pos) => {
-            const table = tables.find((t) => t.tableNumber === pos.tableNumber);
-            if (!table) return null;
-
-            const isSelected = table.id === selectedTableId;
-            const isAvailable = table.isAvailable;
-
-            let statusClass = 'available';
-            if (!isAvailable) {
-              statusClass = 'occupied';
-            } else if (isSelected) {
-              statusClass = 'selected';
-            }
-
-            return (
-              <div
-                key={table.id}
-                className={`table-pin-anchor ${statusClass}`}
-                style={{
-                  left: `${pos.xPercent}%`,
-                  top: `${pos.yPercent}%`,
-                }}
-              >
-                {/* Meleg fényudvar a 3D asztal körül kiválasztáskor */}
-                {isSelected && <div className="table-spotlight-halo" />}
-
-                <button
-                  type="button"
-                  className={`table-pin-btn ${statusClass}`}
-                  onClick={() => {
-                    if (isAvailable) {
-                      onSelectTable(table);
-                    }
-                  }}
-                  disabled={!isAvailable}
-                  title={`${table.tableNumber}. asztal (${table.capacity} fős) – ${pos.name} [${
-                    !isAvailable ? 'Foglalt' : isSelected ? 'Kiválasztva' : 'Szabad'
-                  }]`}
-                >
-                  <span className="pin-number">{table.tableNumber}</span>
-                  <span className="pin-capacity">{table.capacity} fős</span>
-
-                  {!isAvailable && <span className="pin-status-tag">Foglalt</span>}
-                  {isSelected && <span className="pin-status-tag active">Kiválasztva</span>}
-                </button>
+        {extraTables.length > 0 && (
+            <div className="extra-tables-section">
+              <h4 className="extra-tables-title">További asztalok</h4>
+              <div className="extra-tables-grid">
+                {extraTables.map((table) => {
+                  const statusClass = getStatusClass(table);
+                  const clickable = canSelect && table.isAvailable;
+                  return (
+                      <button
+                          key={table.id}
+                          type="button"
+                          className={`extra-table-btn ${statusClass}`}
+                          disabled={!clickable}
+                          onClick={() => clickable && onSelectTable(table)}
+                      >
+                        <strong>{table.tableNumber}. asztal</strong>
+                        <span>{table.capacity} fős</span>
+                        <span>
+                    {statusClass === 'mine'
+                        ? 'Saját asztalom'
+                        : statusClass === 'occupied'
+                            ? 'Foglalt'
+                            : statusClass === 'selected'
+                                ? 'Kiválasztva'
+                                : 'Szabad'}
+                  </span>
+                      </button>
+                  );
+                })}
               </div>
-            );
-          })}
-        </div>
+            </div>
+        )}
       </div>
-    </div>
   );
 };
 

@@ -35,7 +35,7 @@ class TableControllerIntegrationTests {
 
         String createTableJson = """
                 {
-                  "number": 4,
+                  "number": 11,
                   "capacity": 8
                 }
                 """;
@@ -66,9 +66,9 @@ class TableControllerIntegrationTests {
         mockMvc.perform(put("/api/table/" + createdId)
                         .with(httpBasic("admin", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"number\": 4, \"capacity\": 10}"))
+                        .content("{\"number\": 11, \"capacity\": 10}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.capacity").value(10));
+                .andExpect(jsonPath("$.data.capacity").value(11));
 
         mockMvc.perform(get("/api/table/999").with(httpBasic("admin", "password")))
                 .andExpect(status().isBadRequest());
@@ -82,9 +82,9 @@ class TableControllerIntegrationTests {
         mockMvc.perform(put("/api/table/" + createdId)
                         .with(httpBasic("admin", "password"))
                         .contentType(MediaType.APPLICATION_JSON)
-                        .content("{\"number\": 5, \"capacity\": 10}"))
+                        .content("{\"number\": 12, \"capacity\": 10}"))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.number").value(5));
+                .andExpect(jsonPath("$.data.number").value(12));
 
         mockMvc.perform(delete("/api/table/" + createdId).with(httpBasic("admin", "password")))
                 .andExpect(status().isOk());

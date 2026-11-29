@@ -108,23 +108,19 @@ export const authService = {
     try {
       const response = await request<UserDto>('/api/user/me', {
         method: 'GET',
-        credentials: 'include',
-        headers: {
-          'X-Requested-With': 'XMLHttpRequest',
-        },
       });
 
       if (response && response.success && response.data) {
         localStorage.setItem(STORAGE_KEY, JSON.stringify(response.data));
         return response.data;
       }
-      if (response && typeof response === 'object' && 'id' in response) {
-        const u = response as unknown as UserDto;
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(u));
-        return u;
-      }
+      localStorage.removeItem(STORAGE_KEY);
       return null;
-    } catch {
+    } catch (error: unknown) {
+      if (typeof error === 'object' && error !== null && 'status' in error && (error as { status: number }).status === 401) {
+        localStorage.removeItem(STORAGE_KEY);
+        return null;
+      }
       return cached;
     }
   },
